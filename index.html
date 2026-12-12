@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="sh-hash" content="d8e1a25f3b1c1444"><title>펫플즈 매출 리포트 (씨그로)</title>
+<style>:root { --bg: #f4f5f7; --card: #fff; --ink: #1d1f23; --muted: #6b7280; --line: #e3e5e8; --head: #f1f3f5; --total: #fff4cc; --accent: #6713ef; --accent-weak: #efe7ff; --c1: #fff3dd; --c2: #e3f2e1; --c3: #f7e1e8; --gong: #f8fafc; --err: #c62828; }
+* { box-sizing: border-box; }
+body { margin: 0px; background: var(--bg); color: var(--ink); font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif; font-size: 13px; }
+header { position: sticky; top: 0px; z-index: 20; background: rgb(22, 24, 29); color: rgb(255, 255, 255); display: flex; align-items: center; gap: 16px; padding: 12px 24px; }
+header h1 { font-size: 17px; margin: 0px; font-weight: 700; }
+header .upd { color: rgb(184, 188, 198); font-size: 12px; }
+header .sp { flex: 1 1 0%; }
+button { font-style: inherit; font-variant: inherit; font-stretch: inherit; font-size: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; border: 0px; border-radius: 8px; padding: 8px 14px; cursor: pointer; font-weight: 600; }
+.btn { background: var(--accent); color: rgb(255, 255, 255); }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn2 { background: rgb(43, 47, 55); color: rgb(255, 255, 255); }
+.btn3 { background: rgb(236, 238, 241); color: var(--ink); }
+main { max-width: 1240px; margin: 0px auto; padding: 20px 24px 60px; }
+.status { display: none; background: rgb(255, 255, 255); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
+.status.show { display: block; }
+.status .bar { height: 4px; background: var(--accent-weak); border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
+.status .bar i { display: block; height: 100%; width: 30%; background: var(--accent); animation: 1.2s ease-in-out 0s infinite normal none running mv; }
+@keyframes mv { 
+  0% { margin-left: -30%; }
+  100% { margin-left: 100%; }
+}
+.status pre { margin: 0px; max-height: 140px; overflow: auto; font-family: Consolas, monospace; font-size: 12px; color: rgb(68, 68, 68); white-space: pre-wrap; }
+.status .err { color: var(--err); font-weight: 700; margin-bottom: 6px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+h2 { display: inline-block; background: rgb(0, 0, 0); color: rgb(255, 255, 255); font-size: 14px; margin: 0px 0px 6px; padding: 5px 12px; border-radius: 4px; }
+.desc { color: var(--muted); font-size: 12px; margin: 2px 0px 12px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; white-space: nowrap; }
+th { background: var(--head); font-weight: 700; text-align: center; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; }
+td.c { text-align: center; }
+tr.total td { background: var(--total); font-weight: 700; }
+tr.gong td { background: var(--gong); }
+td.period { text-align: center; background: rgb(255, 255, 255); font-weight: 600; }
+.na { color: rgb(176, 180, 186); }
+input.in { width: 100%; min-width: 90px; border: 1px dashed rgb(185, 192, 202); border-radius: 5px; padding: 4px 6px; text-align: right; font: inherit; background: rgb(255, 255, 255); }
+input.in:focus { outline: 2px solid var(--accent-weak); border-color: var(--accent); border-style: solid; }
+input.note { text-align: left; min-width: 220px; }
+.daily-wrap { overflow-x: auto; max-width: calc(1026px); border: 1px solid var(--line); border-radius: 8px; }
+.daily-wrap table { width: auto; }
+.daily-wrap th, .daily-wrap td { min-width: 128px; border-top: 0px; border-left: 0px; }
+.daily-wrap .lbl { position: sticky; left: 0px; z-index: 2; background: var(--head); min-width: 130px; font-weight: 700; text-align: center; }
+.daily-wrap th.sun { color: rgb(211, 47, 47); }
+.daily-wrap th.sat { color: rgb(21, 101, 192); }
+.hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+.ch1 { background: var(--c1); }
+.ch2 { background: var(--c2); }
+.ch3 { background: var(--c3); }
+tr.total td.ch1, tr.total td.ch2, tr.total td.ch3 { background: var(--total); }
+.modal { position: fixed; inset: 0px; background: rgba(0, 0, 0, 0.4); display: none; align-items: center; justify-content: center; z-index: 50; }
+.modal.show { display: flex; }
+.box { background: rgb(255, 255, 255); border-radius: 12px; padding: 22px 24px; width: 480px; max-width: calc(100% - 32px); max-height: calc(-40px + 100vh); overflow: auto; }
+.box h3 { margin: 0px 0px 14px; font-size: 16px; }
+.box label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0px 4px; }
+.box input[type="text"], .box input[type="password"], .box input[type="time"] { width: 100%; padding: 8px 10px; border: 1px solid rgb(207, 212, 218); border-radius: 7px; font: inherit; }
+.box .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+.box hr { border-right: 0px; border-bottom: 0px; border-left: 0px; border-image: none; border-top: 1px solid var(--line); margin: 18px 0px 6px; }
+.box .small { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.vsum { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 4px 0px 12px; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+.b-ok { background: rgb(227, 246, 232); color: rgb(27, 122, 58); }
+.b-err { background: rgb(253, 227, 227); color: rgb(180, 35, 24); }
+.b-warn { background: rgb(255, 241, 214); color: rgb(154, 91, 0); }
+.b-info { background: rgb(236, 238, 241); color: rgb(68, 68, 68); }
+.vctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.vctl select { font: inherit; padding: 7px 8px; border: 1px solid rgb(207, 212, 218); border-radius: 7px; }
+.vctl label { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 12px; }
+.vblock { margin-top: 12px; }
+.vblock h4 { margin: 0px 0px 6px; font-size: 13px; }
+td.wrap { white-space: normal; min-width: 280px; }
+td.up { color: rgb(21, 101, 192); font-weight: 700; }
+td.down { color: rgb(198, 40, 40); font-weight: 700; }
+.bad { box-shadow: rgb(229, 115, 115) 0px 0px 0px 2px inset; cursor: help; background: rgb(255, 225, 225) !important; }
+.sm { padding: 4px 10px; font-size: 12px; }
+details summary { cursor: pointer; color: var(--muted); font-size: 12px; margin-top: 10px; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgb(34, 34, 34); color: rgb(255, 255, 255); padding: 9px 16px; border-radius: 8px; opacity: 0; transition: 0.3s; pointer-events: none; }
+.toast.show { opacity: 1; }
+.btabs { display: flex; gap: 6px; margin: 0px 0px 16px; flex-wrap: wrap; align-items: center; }
+.btabs button { background: rgb(255, 255, 255); border: 1px solid var(--line); color: var(--ink); padding: 9px 20px; font-size: 14px; }
+.btabs button.on { background: var(--accent); border-color: var(--accent); color: rgb(255, 255, 255); }
+.btabs .bsep { width: 1px; height: 26px; background: var(--line); margin: 0px 6px; }
+.gtabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0px 12px; }
+.gtabs button { background: rgb(236, 238, 241); padding: 6px 14px; }
+.gtabs button.on { background: rgb(43, 47, 55); color: rgb(255, 255, 255); }
+.gtabs button.add { background: rgb(255, 255, 255); border: 1px dashed rgb(185, 192, 202); color: var(--muted); }
+.ginfo { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 14px; margin: 8px 0px 6px; }
+.ginfo label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+.ginfo input, .ginfo select { width: 100%; padding: 6px 8px; border: 1px solid rgb(207, 212, 218); border-radius: 6px; font: inherit; background: rgb(255, 255, 255); }
+.ginfo .wide { grid-column: span 2; }
+.ginfo .pair { display: flex; gap: 6px; }
+.gsub { font-weight: 700; margin: 16px 0px 6px; font-size: 13px; }
+.kpis { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0px 14px; }
+.kpi { background: rgb(248, 249, 251); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-width: 150px; }
+.kpi span { color: var(--muted); font-size: 12px; }
+.kpi b { display: block; font-size: 18px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.gwrap { overflow-x: auto; }
+.gwrap input.in { min-width: 72px; }
+.gwrap input.memo { min-width: 140px; text-align: left; }
+tr.today td { background: rgb(239, 231, 255); }
+tr.future td { color: rgb(154, 160, 166); }
+tr.extd td.c { background: rgb(255, 244, 224); }
+tr.sel td { background: rgb(243, 237, 255); }
+tr.click { cursor: pointer; }
+td.neg { color: rgb(198, 40, 40); }
+.tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: rgb(236, 238, 241); color: rgb(68, 68, 68); margin-left: 4px; font-weight: 700; }
+.tag.live { background: rgb(227, 246, 232); color: rgb(27, 122, 58); }
+.tag.plan { background: rgb(255, 241, 214); color: rgb(154, 91, 0); }
+.tag.hit { background: rgb(227, 246, 232); color: rgb(27, 122, 58); }
+.tag.ok { background: rgb(255, 241, 214); color: rgb(154, 91, 0); }
+.tag.low { background: rgb(253, 227, 227); color: rgb(180, 35, 24); }
+.gwrap input.cnt { min-width: 52px; }
+.gchart { width: 100%; max-width: 980px; height: auto; display: block; margin-top: 6px; }
+.gchart text { font-size: 11px; fill: rgb(107, 114, 128); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+.kwrow { display: flex; gap: 6px; margin: 4px 0px; }
+.kwrow input { flex: 1 1 0%; padding: 6px 8px; border: 1px solid rgb(207, 212, 218); border-radius: 6px; font: inherit; }
+input.in.auto::placeholder { color: rgb(103, 19, 239); opacity: 0.85; }
+.notice { background: rgb(253, 227, 227); border: 2px solid rgb(229, 115, 115); color: rgb(127, 29, 29); border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; line-height: 1.7; font-size: 14px; }
+section.first { border: 2px solid var(--accent); }</style>
+<style>
+  .shbar{position:sticky;top:0;z-index:50;background:#1f2a44;color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-family:'Malgun Gothic',sans-serif}
+  .shbar h1{font-size:17px;margin:0;color:#fff} .shbar small{opacity:.8;font-size:12px}
+  .shtabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 20px 0;max-width:1500px;margin:0 auto}
+  .shtab{border:1px solid #c9d2e3;background:#fff;color:#1f2a44;border-radius:8px;padding:8px 16px;font-size:14px;cursor:pointer}
+  .shtab.on{background:#1f2a44;color:#fff;border-color:#1f2a44}
+  .shsec{padding:12px 20px 40px;max-width:1500px;margin:0 auto;overflow-x:auto} .shsec[hidden]{display:none!important}
+  .shv{display:inline-block;min-width:2em} .hide{display:none!important}
+</style></head>
+<body class="share">
+<div class="shbar"><h1>펫플즈 매출 리포트 (씨그로)</h1><small>기준 2026-12-13 00:31 (한국 시간) · 원본 프로그램과 자동 동기화 (바뀌면 약 10분 안에 반영 · 열어 둔 화면도 저절로 새로고침) · 읽기 전용</small></div>
+<div class="shtabs"><button class="shtab on" onclick="shTab(0)">묘한생각</button><button class="shtab" onclick="shTab(1)">일석이묘</button><button class="shtab" onclick="shTab(2)">공동구매</button></div>
+<section class="shsec" id="sh0"><main><div>
+  
+
+  <section>
+    <h2>데일리 성과</h2>
+    <div class="desc">매일 전날 데이터가 맨 왼쪽에 추가되고, 이전 날짜는 오른쪽으로 밀려납니다. 업데이트할 때마다 보관 기간 전체를 주 단위로 씨그로와 비교해, 값이 바뀐 주의 날짜는 자동으로 다시 가져옵니다. 7일을 넘는 날짜는 좌우로 스크롤해서 볼 수 있습니다.</div>
+    <div class="daily-wrap" id="dailyWrap"><table><tbody><tr><th class="lbl">구분</th><th class="">12/11 (금)</th><th class="">12/10 (목)</th><th class="">12/09 (수)</th><th class="">12/08 (화)</th><th class="">12/07 (월)</th><th class="sun">12/06 (일)</th><th class="sat">12/05 (토)</th><th class="">12/04 (금)</th><th class="">12/03 (목)</th><th class="">12/02 (수)</th><th class="">12/01 (화)</th><th class="">11/30 (월)</th><th class="sun">11/29 (일)</th><th class="sat">11/28 (토)</th><th class="">11/27 (금)</th><th class="">11/26 (목)</th><th class="">11/25 (수)</th><th class="">11/24 (화)</th><th class="">11/23 (월)</th><th class="sun">11/22 (일)</th><th class="sat">11/21 (토)</th><th class="">11/20 (금)</th><th class="">11/19 (목)</th><th class="">11/18 (수)</th><th class="">11/17 (화)</th><th class="">11/16 (월)</th><th class="sun">11/15 (일)</th><th class="sat">11/14 (토)</th><th class="">11/13 (금)</th><th class="">11/12 (목)</th><th class="">11/11 (수)</th><th class="">11/10 (화)</th><th class="">11/09 (월)</th><th class="sun">11/08 (일)</th><th class="sat">11/07 (토)</th><th class="">11/06 (금)</th><th class="">11/05 (목)</th><th class="">11/04 (수)</th><th class="">11/03 (화)</th><th class="">11/02 (월)</th><th class="sun">11/01 (일)</th><th class="sat">10/31 (토)</th><th class="">10/30 (금)</th><th class="">10/29 (목)</th><th class="">10/28 (수)</th><th class="">10/27 (화)</th><th class="">10/26 (월)</th><th class="sun">10/25 (일)</th><th class="sat">10/24 (토)</th><th class="">10/23 (금)</th><th class="">10/22 (목)</th><th class="">10/21 (수)</th><th class="">10/20 (화)</th><th class="">10/19 (월)</th><th class="sun">10/18 (일)</th><th class="sat">10/17 (토)</th><th class="">10/16 (금)</th><th class="">10/15 (목)</th><th class="">10/14 (수)</th><th class="">10/13 (화)</th><th class="">10/12 (월)</th><th class="sun">10/11 (일)</th><th class="sat">10/10 (토)</th><th class="">10/09 (금)</th><th class="">10/08 (목)</th><th class="">10/07 (수)</th><th class="">10/06 (화)</th><th class="">10/05 (월)</th><th class="sun">10/04 (일)</th><th class="sat">10/03 (토)</th><th class="">10/02 (금)</th><th class="">10/01 (목)</th><th class="">09/30 (수)</th><th class="">09/29 (화)</th><th class="">09/28 (월)</th><th class="sun">09/27 (일)</th><th class="sat">09/26 (토)</th><th class="">09/25 (금)</th><th class="">09/24 (목)</th><th class="">09/23 (수)</th><th class="">09/22 (화)</th><th class="">09/21 (월)</th><th class="sun">09/20 (일)</th><th class="sat">09/19 (토)</th><th class="">09/18 (금)</th><th class="">09/17 (목)</th><th class="">09/16 (수)</th><th class="">09/15 (화)</th><th class="">09/14 (월)</th><th class="sun">09/13 (일)</th></tr><tr><td class="lbl">결제액</td><td class="n">4,607,180</td><td class="n">4,353,930</td><td class="n">5,414,380</td><td class="n">4,505,830</td><td class="n">3,877,960</td><td class="n">4,216,680</td><td class="n">4,514,770</td><td class="n">4,767,780</td><td class="n">5,754,160</td><td class="n">6,421,180</td><td class="n">12,927,640</td><td class="n">12,507,360</td><td class="n">2,123,800</td><td class="n">1,640,680</td><td class="n">3,185,730</td><td class="n">2,313,860</td><td class="n">1,846,230</td><td class="n">2,104,740</td><td class="n">2,640,480</td><td class="n">2,326,070</td><td class="n">2,414,070</td><td class="n">2,442,520</td><td class="n">3,498,890</td><td class="n">3,076,100</td><td class="n">2,305,330</td><td class="n">2,693,330</td><td class="n">2,879,840</td><td class="n">1,529,470</td><td class="n">2,575,400</td><td class="n">1,906,620</td><td class="n">3,582,020</td><td class="n">2,877,490</td><td class="n">3,272,620</td><td class="n">2,545,460</td><td class="n">1,442,200</td><td class="n">2,729,750</td><td class="n">3,080,820</td><td class="n">2,487,650</td><td class="n">2,880,500</td><td class="n">4,036,340</td><td class="n">4,182,170</td><td class="n">2,619,110</td><td class="n">2,063,860</td><td class="n">2,817,700</td><td class="n">3,112,860</td><td class="n">3,225,970</td><td class="n">3,868,890</td><td class="n">2,437,760</td><td class="n">2,812,540</td><td class="n">1,965,900</td><td class="n">2,509,400</td><td class="n">2,963,020</td><td class="n">2,462,080</td><td class="n">3,458,030</td><td class="n">2,601,750</td><td class="n">1,422,570</td><td class="n">2,647,660</td><td class="n">3,037,400</td><td class="n">3,442,560</td><td class="n">3,072,320</td><td class="n">3,462,700</td><td class="n">2,702,570</td><td class="n">1,882,700</td><td class="n">2,454,410</td><td class="n">2,481,520</td><td class="n">2,605,420</td><td class="n">3,061,120</td><td class="n">2,912,090</td><td class="n">2,966,900</td><td class="n">2,166,220</td><td class="n">3,320,810</td><td class="n">5,596,810</td><td class="n">3,523,470</td><td class="n">2,982,820</td><td class="n">2,475,270</td><td class="n">4,095,320</td><td class="n">1,986,100</td><td class="n">1,389,310</td><td class="n">2,022,930</td><td class="n">2,302,550</td><td class="n">2,830,220</td><td class="n">3,543,260</td><td class="n">2,294,230</td><td class="n">2,522,650</td><td class="n">2,064,890</td><td class="n">3,268,470</td><td class="n">3,583,540</td><td class="n">2,915,860</td><td class="n">2,974,010</td><td class="n">2,991,430</td></tr><tr><td class="lbl">공헌이익</td><td class="n">1,933,332</td><td class="n">1,781,699</td><td class="n">2,256,482</td><td class="n">1,664,471</td><td class="n">1,305,701</td><td class="n">1,431,935</td><td class="n">1,576,570</td><td class="n">1,861,768</td><td class="n">2,418,895</td><td class="n">2,648,843</td><td class="n">5,570,607</td><td class="n">5,343,890</td><td class="n">877,364</td><td class="n">653,375</td><td class="n">1,431,329</td><td class="n">1,028,921</td><td class="n">697,180</td><td class="n">822,879</td><td class="n">1,086,774</td><td class="n">918,489</td><td class="n">1,028,421</td><td class="n">1,037,687</td><td class="n">1,578,704</td><td class="n">1,357,789</td><td class="n">934,488</td><td class="n">1,128,966</td><td class="n">1,212,655</td><td class="n">536,571</td><td class="n">1,084,906</td><td class="n">716,270</td><td class="n">1,613,846</td><td class="n">1,216,850</td><td class="n">1,400,348</td><td class="n">1,053,239</td><td class="n">558,043</td><td class="n">1,171,422</td><td class="n">1,378,433</td><td class="n">1,082,832</td><td class="n">1,231,671</td><td class="n">1,869,047</td><td class="n">1,924,867</td><td class="n">1,030,503</td><td class="n">818,618</td><td class="n">1,267,691</td><td class="n">1,395,446</td><td class="n">1,421,164</td><td class="n">1,587,681</td><td class="n">859,917</td><td class="n">1,107,301</td><td class="n">800,443</td><td class="n">967,090</td><td class="n">1,195,842</td><td class="n">1,067,838</td><td class="n">1,464,343</td><td class="n">1,119,192</td><td class="n">422,516</td><td class="n">1,170,303</td><td class="n">1,320,690</td><td class="n">1,478,941</td><td class="n">1,238,375</td><td class="n">1,391,988</td><td class="n">1,048,236</td><td class="n">716,989</td><td class="n">938,292</td><td class="n">1,027,889</td><td class="n">1,140,003</td><td class="n">1,212,938</td><td class="n">1,199,519</td><td class="n">1,191,816</td><td class="n">790,340</td><td class="n">1,492,452</td><td class="n">2,731,255</td><td class="n">-1,262,335</td><td class="n">1,081,586</td><td class="n">1,033,635</td><td class="n">1,752,382</td><td class="n">808,372</td><td class="n">417,562</td><td class="n">771,383</td><td class="n">1,039,870</td><td class="n">1,231,312</td><td class="n">1,523,875</td><td class="n">857,314</td><td class="n">1,102,013</td><td class="n">754,515</td><td class="n">1,396,351</td><td class="n">1,671,287</td><td class="n">1,222,540</td><td class="n">1,243,499</td><td class="n">1,316,631</td></tr><tr><td class="lbl">공헌이익률</td><td class="n">41.96%</td><td class="n">40.92%</td><td class="n">41.68%</td><td class="n">36.94%</td><td class="n">33.67%</td><td class="n">33.96%</td><td class="n">34.92%</td><td class="n">39.05%</td><td class="n">42.04%</td><td class="n">41.25%</td><td class="n">43.09%</td><td class="n">42.73%</td><td class="n">41.31%</td><td class="n">39.82%</td><td class="n">44.93%</td><td class="n">44.47%</td><td class="n">37.76%</td><td class="n">39.10%</td><td class="n">41.16%</td><td class="n">39.49%</td><td class="n">42.60%</td><td class="n">42.48%</td><td class="n">45.12%</td><td class="n">44.14%</td><td class="n">40.54%</td><td class="n">41.92%</td><td class="n">42.11%</td><td class="n">35.08%</td><td class="n">42.13%</td><td class="n">37.57%</td><td class="n">45.05%</td><td class="n">42.29%</td><td class="n">42.79%</td><td class="n">41.38%</td><td class="n">38.69%</td><td class="n">42.91%</td><td class="n">44.74%</td><td class="n">43.53%</td><td class="n">42.76%</td><td class="n">46.31%</td><td class="n">46.03%</td><td class="n">39.35%</td><td class="n">39.66%</td><td class="n">44.99%</td><td class="n">44.83%</td><td class="n">44.05%</td><td class="n">41.04%</td><td class="n">35.27%</td><td class="n">39.37%</td><td class="n">40.72%</td><td class="n">38.54%</td><td class="n">40.36%</td><td class="n">43.37%</td><td class="n">42.35%</td><td class="n">43.02%</td><td class="n">29.70%</td><td class="n">44.20%</td><td class="n">43.48%</td><td class="n">42.96%</td><td class="n">40.31%</td><td class="n">40.20%</td><td class="n">38.79%</td><td class="n">38.08%</td><td class="n">38.23%</td><td class="n">41.42%</td><td class="n">43.76%</td><td class="n">39.62%</td><td class="n">41.19%</td><td class="n">40.17%</td><td class="n">36.48%</td><td class="n">44.94%</td><td class="n">48.80%</td><td class="n">-35.83%</td><td class="n">36.26%</td><td class="n">41.76%</td><td class="n">42.79%</td><td class="n">40.70%</td><td class="n">30.06%</td><td class="n">38.13%</td><td class="n">45.16%</td><td class="n">43.51%</td><td class="n">43.01%</td><td class="n">37.37%</td><td class="n">43.68%</td><td class="n">36.54%</td><td class="n">42.72%</td><td class="n">46.64%</td><td class="n">41.93%</td><td class="n">41.81%</td><td class="n">44.01%</td></tr><tr><td class="lbl">원가율</td><td class="n">35.91%</td><td class="n">35.53%</td><td class="n">36.27%</td><td class="n">35.54%</td><td class="n">35.38%</td><td class="n">36.72%</td><td class="n">36.64%</td><td class="n">35.83%</td><td class="n">35.84%</td><td class="n">36.26%</td><td class="n">37.64%</td><td class="n">38.39%</td><td class="n">32.39%</td><td class="n">31.11%</td><td class="n">31.21%</td><td class="n">30.33%</td><td class="n">29.27%</td><td class="n">30.71%</td><td class="n">31.45%</td><td class="n">31.84%</td><td class="n">30.69%</td><td class="n">30.95%</td><td class="n">30.25%</td><td class="n">30.59%</td><td class="n">31.43%</td><td class="n">30.74%</td><td class="n">29.79%</td><td class="n">32.38%</td><td class="n">31.11%</td><td class="n">30.93%</td><td class="n">31.34%</td><td class="n">30.61%</td><td class="n">31.42%</td><td class="n">30.89%</td><td class="n">30.14%</td><td class="n">31.02%</td><td class="n">30.71%</td><td class="n">30.23%</td><td class="n">30.71%</td><td class="n">30.81%</td><td class="n">30.91%</td><td class="n">32.32%</td><td class="n">31.50%</td><td class="n">30.59%</td><td class="n">30.11%</td><td class="n">31.60%</td><td class="n">31.37%</td><td class="n">31.16%</td><td class="n">31.72%</td><td class="n">30.57%</td><td class="n">31.63%</td><td class="n">31.17%</td><td class="n">30.55%</td><td class="n">31.70%</td><td class="n">31.23%</td><td class="n">30.55%</td><td class="n">31.50%</td><td class="n">29.99%</td><td class="n">31.29%</td><td class="n">31.49%</td><td class="n">31.33%</td><td class="n">31.47%</td><td class="n">31.32%</td><td class="n">32.04%</td><td class="n">31.58%</td><td class="n">30.03%</td><td class="n">31.24%</td><td class="n">29.59%</td><td class="n">31.59%</td><td class="n">31.06%</td><td class="n">32.06%</td><td class="n">30.18%</td><td class="n">31.65%</td><td class="n">31.56%</td><td class="n">29.98%</td><td class="n">31.47%</td><td class="n">31.60%</td><td class="n">29.93%</td><td class="n">31.02%</td><td class="n">30.37%</td><td class="n">30.85%</td><td class="n">30.83%</td><td class="n">30.97%</td><td class="n">31.31%</td><td class="n">31.30%</td><td class="n">30.45%</td><td class="n">30.38%</td><td class="n">30.33%</td><td class="n">31.01%</td><td class="n">31.34%</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>주차별 성과 (최근 4주)</h2>
+    <div class="desc">각 월별 기준, 월요일 포함 주차별로 표기. 공구 줄의 결제액·공헌이익·원가는 '공동구매 관리'에 등록한 일자별 데이터로 자동으로 들어갑니다(보라색 글씨, 공헌이익 = 인플루언서 수수료·공구 광고비까지 뺀 묘한 최종 마진). 합계는 씨그로 값이라 인플루언서 수수료·공구 광고비가 빠지지 않은 금액이며, 공구외 공헌이익은 씨그로 기준 공구 공헌이익을 빼서 계산합니다. 직접 입력하면 입력값이 우선합니다. 합계 = 씨그로 브랜드 전체 값, 공구외 = 합계 − 공구.</div>
+    <div id="weekly"><table><tbody><tr><th>기간</th><th>구분</th><th>결제액</th><th>공헌이익</th><th>원가</th><th>공헌이익률</th><th>원가율</th><th>비고</th></tr><tr class="gong"><td class="period" rowspan="3">11월 2주차(11/09~11/15)</td><td class="c">공구결제액</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n">0.00%</td><td class="n">0.00%</td>
+      <td rowspan="3"><span class="shv"></span></td></tr><tr><td class="c">공구외 결제액</td><td class="n">18,623,460</td><td class="n">7,781,444</td><td class="n">5,775,726</td>
+        <td class="n">41.78%</td><td class="n">31.01%</td></tr><tr class="total"><td class="c">합계</td><td class="n">18,623,460</td><td class="n">7,781,444</td><td class="n">5,775,726</td>
+        <td class="n">41.78%</td><td class="n">31.01%</td></tr><tr class="gong"><td class="period" rowspan="3">11월 3주차(11/16~11/22)</td><td class="c">공구결제액</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n">0.00%</td><td class="n">0.00%</td>
+      <td rowspan="3"><span class="shv"></span></td></tr><tr><td class="c">공구외 결제액</td><td class="n">18,756,310</td><td class="n">7,984,540</td><td class="n">5,789,293</td>
+        <td class="n">42.57%</td><td class="n">30.87%</td></tr><tr class="total"><td class="c">합계</td><td class="n">18,756,310</td><td class="n">7,984,540</td><td class="n">5,789,293</td>
+        <td class="n">42.57%</td><td class="n">30.87%</td></tr><tr class="gong"><td class="period" rowspan="3">11월 4주차(11/23~11/29)</td><td class="c">공구결제액</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n">0.00%</td><td class="n">0.00%</td>
+      <td rowspan="3"><span class="shv"></span></td></tr><tr><td class="c">공구외 결제액</td><td class="n">15,855,520</td><td class="n">6,597,820</td><td class="n">4,911,473</td>
+        <td class="n">41.61%</td><td class="n">30.98%</td></tr><tr class="total"><td class="c">합계</td><td class="n">15,855,520</td><td class="n">6,597,820</td><td class="n">4,911,473</td>
+        <td class="n">41.61%</td><td class="n">30.98%</td></tr><tr class="gong"><td class="period" rowspan="3">12월 1주차(11/30~12/06)</td><td class="c">공구결제액</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n">0.00%</td><td class="n">0.00%</td>
+      <td rowspan="3"><span class="shv"></span></td></tr><tr><td class="c">공구외 결제액</td><td class="n">51,109,570</td><td class="n">20,852,508</td><td class="n">18,967,699</td>
+        <td class="n">40.80%</td><td class="n">37.11%</td></tr><tr class="total"><td class="c">합계</td><td class="n">51,109,570</td><td class="n">20,852,508</td><td class="n">18,967,699</td>
+        <td class="n">40.80%</td><td class="n">37.11%</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>월 누적 성과 (최근 3개월)</h2>
+    <div class="desc">전전월, 전월 데이터는 주문취소, 반품 건까지 반영한 데이터로 산출. 공구 줄의 결제액·공헌이익·원가는 공동구매 관리 데이터로 자동으로 들어가며, 직접 입력하면 입력값이 우선합니다.</div>
+    <div id="monthly"><table><tbody><tr><th>기간</th><th>구분</th><th>결제액</th><th>공헌이익</th><th>원가</th><th>공헌이익률</th><th>원가율</th></tr><tr class="gong"><td class="period" rowspan="3">10월(10/01~10/31)</td><td class="c">공구결제액</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n">0.00%</td><td class="n">0.00%</td>
+      </tr><tr><td class="c">공구외 결제액</td><td class="n">88,154,650</td><td class="n">36,615,605</td><td class="n">27,444,712</td>
+        <td class="n">41.54%</td><td class="n">31.13%</td></tr><tr class="total"><td class="c">합계</td><td class="n">88,154,650</td><td class="n">36,615,605</td><td class="n">27,444,712</td>
+        <td class="n">41.54%</td><td class="n">31.13%</td></tr><tr class="gong"><td class="period" rowspan="3">11월(11/01~11/30)</td><td class="c">공구결제액</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n">0.00%</td><td class="n">0.00%</td>
+      </tr><tr><td class="c">공구외 결제액</td><td class="n">89,127,540</td><td class="n">37,977,241</td><td class="n">28,464,142</td>
+        <td class="n">42.61%</td><td class="n">31.94%</td></tr><tr class="total"><td class="c">합계</td><td class="n">89,127,540</td><td class="n">37,977,241</td><td class="n">28,464,142</td>
+        <td class="n">42.61%</td><td class="n">31.94%</td></tr><tr class="gong"><td class="period" rowspan="3">12월(12/01~12/12)</td><td class="c">공구결제액</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n">0.00%</td><td class="n">0.00%</td>
+      </tr><tr><td class="c">공구외 결제액</td><td class="n">61,361,490</td><td class="n">24,450,304</td><td class="n">22,305,325</td>
+        <td class="n">39.85%</td><td class="n">36.35%</td></tr><tr class="total"><td class="c">합계</td><td class="n">61,361,490</td><td class="n">24,450,304</td><td class="n">22,305,325</td>
+        <td class="n">39.85%</td><td class="n">36.35%</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>상품분류별 주차별 결제액 (결제액 기준)</h2>
+    <div class="desc" id="prodDesc">제품별 분석에서 키워드 검색 결과, 전체 판매처 결제금액 합계. (키워드는 [설정]에서 브랜드별로 바꿀 수 있습니다)</div>
+    <div id="product"><table><tbody><tr><th>주차</th><th>슈퍼카사바</th><th>건두부모래</th><th>비고</th></tr><tr><td class="c" title="11/02~11/08">11월 1주차 <span class="na">(11/02~11/08)</span></td><td class="n">18,449,740</td><td class="n">752,980</td><td><span class="shv"></span></td></tr><tr><td class="c" title="11/09~11/15">11월 2주차 <span class="na">(11/09~11/15)</span></td><td class="n">17,695,520</td><td class="n">927,940</td><td><span class="shv"></span></td></tr><tr><td class="c" title="11/16~11/22">11월 3주차 <span class="na">(11/16~11/22)</span></td><td class="n">18,093,729</td><td class="n">662,580</td><td><span class="shv"></span></td></tr><tr><td class="c" title="11/23~11/29">11월 4주차 <span class="na">(11/23~11/29)</span></td><td class="n">14,981,980</td><td class="n">873,540</td><td><span class="shv"></span></td></tr><tr><td class="c" title="11/30~12/06">12월 1주차 <span class="na">(11/30~12/06)</span></td><td class="n">50,290,770</td><td class="n">818,800</td><td><span class="shv"></span></td></tr><tr class="total"><td class="c">품목 별 합계</td><td class="n">119,511,739</td><td class="n">4,035,840</td><td></td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>채널별 주차별 결제액 (결제액 기준)</h2>
+    <div class="desc">자사몰 = CAFE24, 스/스 = SMART_STORE, 쿠팡 = COUPANG. 원가율 = 원가 ÷ 결제액.</div>
+    <div id="channel"><table><tbody><tr><th>주차</th><th class="ch1">자사몰_결제액</th><th class="ch1">자사몰_원가율</th><th class="ch2">스/스_결제액</th><th class="ch2">스/스_원가율</th><th class="ch3">쿠팡_결제액</th><th class="ch3">쿠팡_원가율</th><th>비고</th></tr><tr><td class="c">11월 1주차 <span class="na">(11/02~11/08)</span></td><td class="n ch1">12,088,370</td><td class="n ch1">32.81%</td><td class="n ch2">4,934,550</td><td class="n ch2">27.28%</td><td class="n ch3">2,179,800</td><td class="n ch3">26.71%</td><td><span class="shv"></span></td></tr><tr><td class="c">11월 2주차 <span class="na">(11/09~11/15)</span></td><td class="n ch1">12,331,390</td><td class="n ch1">32.64%</td><td class="n ch2">3,949,070</td><td class="n ch2">28.73%</td><td class="n ch3">2,343,000</td><td class="n ch3">26.30%</td><td><span class="shv"></span></td></tr><tr><td class="c">11월 3주차 <span class="na">(11/16~11/22)</span></td><td class="n ch1">12,477,830</td><td class="n ch1">32.76%</td><td class="n ch2">4,119,480</td><td class="n ch2">27.44%</td><td class="n ch3">2,159,000</td><td class="n ch3">26.44%</td><td><span class="shv"></span></td></tr><tr><td class="c">11월 4주차 <span class="na">(11/23~11/29)</span></td><td class="n ch1">9,894,170</td><td class="n ch1">32.94%</td><td class="n ch2">3,583,150</td><td class="n ch2">28.07%</td><td class="n ch3">2,378,200</td><td class="n ch3">27.19%</td><td><span class="shv"></span></td></tr><tr><td class="c">12월 1주차 <span class="na">(11/30~12/06)</span></td><td class="n ch1">43,123,410</td><td class="n ch1">38.98%</td><td class="n ch2">4,383,160</td><td class="n ch2">27.95%</td><td class="n ch3">3,603,000</td><td class="n ch3">25.91%</td><td><span class="shv"></span></td></tr><tr class="total"><td class="c">품목 별 합계</td><td class="n ch1">89,915,170</td><td class="n ch1">35.75%</td><td class="n ch2">20,969,410</td><td class="n ch2">27.86%</td><td class="n ch3">12,663,000</td><td class="n ch3">26.45%</td><td></td></tr></tbody></table></div>
+  </section>
+  </div></main></section><section class="shsec" id="sh1" hidden><main><div>
+  
+
+  <section>
+    <h2>데일리 성과</h2>
+    <div class="desc">매일 전날 데이터가 맨 왼쪽에 추가되고, 이전 날짜는 오른쪽으로 밀려납니다. 업데이트할 때마다 보관 기간 전체를 주 단위로 씨그로와 비교해, 값이 바뀐 주의 날짜는 자동으로 다시 가져옵니다. 7일을 넘는 날짜는 좌우로 스크롤해서 볼 수 있습니다.</div>
+    <div class="daily-wrap" id="dailyWrap"><table><tbody><tr><th class="lbl">구분</th><th class="">12/11 (금)</th><th class="">12/10 (목)</th><th class="">12/09 (수)</th><th class="">12/08 (화)</th><th class="">12/07 (월)</th><th class="sun">12/06 (일)</th><th class="sat">12/05 (토)</th><th class="">12/04 (금)</th><th class="">12/03 (목)</th><th class="">12/02 (수)</th><th class="">12/01 (화)</th><th class="">11/30 (월)</th><th class="sun">11/29 (일)</th><th class="sat">11/28 (토)</th><th class="">11/27 (금)</th><th class="">11/26 (목)</th><th class="">11/25 (수)</th><th class="">11/24 (화)</th><th class="">11/23 (월)</th><th class="sun">11/22 (일)</th><th class="sat">11/21 (토)</th><th class="">11/20 (금)</th><th class="">11/19 (목)</th><th class="">11/18 (수)</th><th class="">11/17 (화)</th><th class="">11/16 (월)</th><th class="sun">11/15 (일)</th><th class="sat">11/14 (토)</th><th class="">11/13 (금)</th><th class="">11/12 (목)</th><th class="">11/11 (수)</th><th class="">11/10 (화)</th><th class="">11/09 (월)</th><th class="sun">11/08 (일)</th><th class="sat">11/07 (토)</th><th class="">11/06 (금)</th><th class="">11/05 (목)</th><th class="">11/04 (수)</th><th class="">11/03 (화)</th><th class="">11/02 (월)</th><th class="sun">11/01 (일)</th><th class="sat">10/31 (토)</th><th class="">10/30 (금)</th><th class="">10/29 (목)</th><th class="">10/28 (수)</th><th class="">10/27 (화)</th><th class="">10/26 (월)</th><th class="sun">10/25 (일)</th><th class="sat">10/24 (토)</th><th class="">10/23 (금)</th><th class="">10/22 (목)</th><th class="">10/21 (수)</th><th class="">10/20 (화)</th><th class="">10/19 (월)</th><th class="sun">10/18 (일)</th><th class="sat">10/17 (토)</th><th class="">10/16 (금)</th><th class="">10/15 (목)</th><th class="">10/14 (수)</th><th class="">10/13 (화)</th><th class="">10/12 (월)</th><th class="sun">10/11 (일)</th><th class="sat">10/10 (토)</th><th class="">10/09 (금)</th><th class="">10/08 (목)</th><th class="">10/07 (수)</th><th class="">10/06 (화)</th><th class="">10/05 (월)</th><th class="sun">10/04 (일)</th><th class="sat">10/03 (토)</th><th class="">10/02 (금)</th><th class="">10/01 (목)</th><th class="">09/30 (수)</th><th class="">09/29 (화)</th><th class="">09/28 (월)</th><th class="sun">09/27 (일)</th><th class="sat">09/26 (토)</th><th class="">09/25 (금)</th><th class="">09/24 (목)</th><th class="">09/23 (수)</th><th class="">09/22 (화)</th><th class="">09/21 (월)</th><th class="sun">09/20 (일)</th><th class="sat">09/19 (토)</th><th class="">09/18 (금)</th><th class="">09/17 (목)</th><th class="">09/16 (수)</th><th class="">09/15 (화)</th><th class="">09/14 (월)</th><th class="sun">09/13 (일)</th></tr><tr><td class="lbl">결제액</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">29,800</td><td class="n">29,800</td><td class="n">29,800</td><td class="n">29,800</td><td class="n">89,400</td><td class="n">0</td><td class="n">58,800</td><td class="n">59,600</td><td class="n">0</td><td class="n">29,800</td><td class="n">29,800</td><td class="n">89,400</td><td class="n">0</td><td class="n">29,800</td><td class="n">29,800</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">59,600</td><td class="n">59,600</td><td class="n">89,400</td><td class="n">149,000</td><td class="n">119,200</td><td class="n">149,000</td><td class="n">119,200</td><td class="n">208,600</td><td class="n">149,000</td><td class="n">119,200</td><td class="n">178,800</td><td class="n">119,200</td><td class="n">119,200</td><td class="n">149,000</td><td class="n">119,200</td><td class="n">119,200</td><td class="n">149,000</td><td class="n">119,200</td><td class="n">178,800</td><td class="n">119,200</td><td class="n">119,200</td><td class="n">149,000</td><td class="n">238,400</td><td class="n">59,600</td><td class="n">89,400</td><td class="n">59,600</td><td class="n">59,600</td><td class="n">59,600</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">88,600</td><td class="n">148,200</td><td class="n">207,800</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr><tr><td class="lbl">매출총이익</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">8,718</td><td class="n">8,718</td><td class="n">10,768</td><td class="n">10,768</td><td class="n">34,854</td><td class="n">0</td><td class="n">20,776</td><td class="n">26,136</td><td class="n">0</td><td class="n">8,718</td><td class="n">8,718</td><td class="n">32,304</td><td class="n">0</td><td class="n">10,768</td><td class="n">10,768</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">17,436</td><td class="n">17,436</td><td class="n">28,204</td><td class="n">49,740</td><td class="n">38,972</td><td class="n">47,690</td><td class="n">48,172</td><td class="n">85,076</td><td class="n">58,940</td><td class="n">48,172</td><td class="n">69,708</td><td class="n">48,172</td><td class="n">48,172</td><td class="n">58,940</td><td class="n">48,172</td><td class="n">48,172</td><td class="n">58,940</td><td class="n">48,172</td><td class="n">74,808</td><td class="n">48,172</td><td class="n">48,172</td><td class="n">58,940</td><td class="n">98,893</td><td class="n">21,536</td><td class="n">34,854</td><td class="n">21,536</td><td class="n">21,536</td><td class="n">21,536</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">39,249</td><td class="n">65,884</td><td class="n">92,520</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr><tr><td class="lbl">매출총이익률</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">29.26%</td><td class="n">29.26%</td><td class="n">36.13%</td><td class="n">36.13%</td><td class="n">38.99%</td><td class="n">0.00%</td><td class="n">35.33%</td><td class="n">43.85%</td><td class="n">0.00%</td><td class="n">29.26%</td><td class="n">29.26%</td><td class="n">36.13%</td><td class="n">0.00%</td><td class="n">36.13%</td><td class="n">36.13%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">29.26%</td><td class="n">29.26%</td><td class="n">31.55%</td><td class="n">33.38%</td><td class="n">32.69%</td><td class="n">32.01%</td><td class="n">40.41%</td><td class="n">40.78%</td><td class="n">39.56%</td><td class="n">40.41%</td><td class="n">38.99%</td><td class="n">40.41%</td><td class="n">40.41%</td><td class="n">39.56%</td><td class="n">40.41%</td><td class="n">40.41%</td><td class="n">39.56%</td><td class="n">40.41%</td><td class="n">41.84%</td><td class="n">40.41%</td><td class="n">40.41%</td><td class="n">39.56%</td><td class="n">41.48%</td><td class="n">36.13%</td><td class="n">38.99%</td><td class="n">36.13%</td><td class="n">36.13%</td><td class="n">36.13%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">44.30%</td><td class="n">44.46%</td><td class="n">44.52%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td></tr><tr><td class="lbl">원가율</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">0.00%</td><td class="n">44.02%</td><td class="n">43.43%</td><td class="n">0.00%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">0.00%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">43.43%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">43.82%</td><td class="n">43.66%</td><td class="n">43.60%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td><td class="n">0.00%</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>주차별 성과 (최근 4주)</h2>
+    <div class="desc">각 월별 기준, 월요일 포함 주차별로 표기. 공구 줄의 결제액·공헌이익·원가는 '공동구매 관리'에 등록한 일자별 데이터로 자동으로 들어갑니다(보라색 글씨, 공헌이익 = 인플루언서 수수료·공구 광고비까지 뺀 묘한 최종 마진). 합계는 씨그로 값이라 인플루언서 수수료·공구 광고비가 빠지지 않은 금액이며, 공구외 공헌이익은 씨그로 기준 공구 공헌이익을 빼서 계산합니다. 직접 입력하면 입력값이 우선합니다. 합계 = 씨그로 브랜드 전체 값, 공구외 = 합계 − 공구.</div>
+    <div id="weekly"><table><tbody><tr><th>기간</th><th>구분</th><th>결제액</th><th>매출총이익</th><th>원가</th><th>매출총이익률</th><th>원가율</th><th>비고</th></tr><tr class="gong"><td class="period" rowspan="3">11월 2주차(11/09~11/15)</td><td class="c">공구결제액</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n">0.00%</td><td class="n">0.00%</td>
+      <td rowspan="3"><span class="shv"></span></td></tr><tr><td class="c">공구외 결제액</td><td class="n">1,043,000</td><td class="n">396,727</td><td class="n">452,970</td>
+        <td class="n">38.04%</td><td class="n">43.43%</td></tr><tr class="total"><td class="c">합계</td><td class="n">1,043,000</td><td class="n">396,727</td><td class="n">452,970</td>
+        <td class="n">38.04%</td><td class="n">43.43%</td></tr><tr class="gong"><td class="period" rowspan="3">11월 3주차(11/16~11/22)</td><td class="c">공구결제액</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n">0.00%</td><td class="n">0.00%</td>
+      <td rowspan="3"><span class="shv"></span></td></tr><tr><td class="c">공구외 결제액</td><td class="n">357,600</td><td class="n">112,815</td><td class="n">155,304</td>
+        <td class="n">31.55%</td><td class="n">43.43%</td></tr><tr class="total"><td class="c">합계</td><td class="n">357,600</td><td class="n">112,815</td><td class="n">155,304</td>
+        <td class="n">31.55%</td><td class="n">43.43%</td></tr><tr class="gong"><td class="period" rowspan="3">11월 4주차(11/23~11/29)</td><td class="c">공구결제액</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n">0.00%</td><td class="n">0.00%</td>
+      <td rowspan="3"><span class="shv"></span></td></tr><tr><td class="c">공구외 결제액</td><td class="n">208,600</td><td class="n">71,276</td><td class="n">90,594</td>
+        <td class="n">34.17%</td><td class="n">43.43%</td></tr><tr class="total"><td class="c">합계</td><td class="n">208,600</td><td class="n">71,276</td><td class="n">90,594</td>
+        <td class="n">34.17%</td><td class="n">43.43%</td></tr><tr class="gong"><td class="period" rowspan="3">12월 1주차(11/30~12/06)</td><td class="c">공구결제액</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n">0.00%</td><td class="n">0.00%</td>
+      <td rowspan="3"><span class="shv"></span></td></tr><tr><td class="c">공구외 결제액</td><td class="n">297,200</td><td class="n">112,020</td><td class="n">129,420</td>
+        <td class="n">37.69%</td><td class="n">43.55%</td></tr><tr class="total"><td class="c">합계</td><td class="n">297,200</td><td class="n">112,020</td><td class="n">129,420</td>
+        <td class="n">37.69%</td><td class="n">43.55%</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>월 누적 성과 (최근 3개월)</h2>
+    <div class="desc">전전월, 전월 데이터는 주문취소, 반품 건까지 반영한 데이터로 산출. 공구 줄의 결제액·공헌이익·원가는 공동구매 관리 데이터로 자동으로 들어가며, 직접 입력하면 입력값이 우선합니다.</div>
+    <div id="monthly"><table><tbody><tr><th>기간</th><th>구분</th><th>결제액</th><th>매출총이익</th><th>원가</th><th>매출총이익률</th><th>원가율</th></tr><tr class="gong"><td class="period" rowspan="3">10월(10/01~10/31)</td><td class="c">공구결제액</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n">0.00%</td><td class="n">0.00%</td>
+      </tr><tr><td class="c">공구외 결제액</td><td class="n">1,398,200</td><td class="n">572,826</td><td class="n">608,274</td>
+        <td class="n">40.97%</td><td class="n">43.50%</td></tr><tr class="total"><td class="c">합계</td><td class="n">1,398,200</td><td class="n">572,826</td><td class="n">608,274</td>
+        <td class="n">40.97%</td><td class="n">43.50%</td></tr><tr class="gong"><td class="period" rowspan="3">11월(11/01~11/30)</td><td class="c">공구결제액</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n">0.00%</td><td class="n">0.00%</td>
+      </tr><tr><td class="c">공구외 결제액</td><td class="n">2,741,600</td><td class="n">1,040,496</td><td class="n">1,190,664</td>
+        <td class="n">37.95%</td><td class="n">43.43%</td></tr><tr class="total"><td class="c">합계</td><td class="n">2,741,600</td><td class="n">1,040,496</td><td class="n">1,190,664</td>
+        <td class="n">37.95%</td><td class="n">43.43%</td></tr><tr class="gong"><td class="period" rowspan="3">12월(12/01~12/12)</td><td class="c">공구결제액</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n">0.00%</td><td class="n">0.00%</td>
+      </tr><tr><td class="c">공구외 결제액</td><td class="n">267,400</td><td class="n">94,602</td><td class="n">116,478</td>
+        <td class="n">35.38%</td><td class="n">43.56%</td></tr><tr class="total"><td class="c">합계</td><td class="n">267,400</td><td class="n">94,602</td><td class="n">116,478</td>
+        <td class="n">35.38%</td><td class="n">43.56%</td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>상품분류별 주차별 결제액 (결제액 기준)</h2>
+    <div class="desc" id="prodDesc">제품별 분석에서 키워드 검색 결과, 전체 판매처 결제금액 합계. (키워드는 [설정]에서 브랜드별로 바꿀 수 있습니다)</div>
+    <div id="product"><table><tbody><tr><th>주차</th><th>카사바 모래</th><th>비고</th></tr><tr><td class="c" title="11/02~11/08">11월 1주차 <span class="na">(11/02~11/08)</span></td><td class="n">894,000</td><td><span class="shv"></span></td></tr><tr><td class="c" title="11/09~11/15">11월 2주차 <span class="na">(11/09~11/15)</span></td><td class="n">1,043,000</td><td><span class="shv"></span></td></tr><tr><td class="c" title="11/16~11/22">11월 3주차 <span class="na">(11/16~11/22)</span></td><td class="n">357,600</td><td><span class="shv"></span></td></tr><tr><td class="c" title="11/23~11/29">11월 4주차 <span class="na">(11/23~11/29)</span></td><td class="n">208,600</td><td><span class="shv"></span></td></tr><tr><td class="c" title="11/30~12/06">12월 1주차 <span class="na">(11/30~12/06)</span></td><td class="n">297,200</td><td><span class="shv"></span></td></tr><tr class="total"><td class="c">품목 별 합계</td><td class="n">2,800,400</td><td></td></tr></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>채널별 주차별 결제액 (결제액 기준)</h2>
+    <div class="desc">자사몰 = CAFE24, 스/스 = SMART_STORE, 쿠팡 = COUPANG. 원가율 = 원가 ÷ 결제액.</div>
+    <div id="channel"><table><tbody><tr><th>주차</th><th class="ch1">자사몰_결제액</th><th class="ch1">자사몰_원가율</th><th class="ch2">스/스_결제액</th><th class="ch2">스/스_원가율</th><th class="ch3">쿠팡_결제액</th><th class="ch3">쿠팡_원가율</th><th>비고</th></tr><tr><td class="c">11월 1주차 <span class="na">(11/02~11/08)</span></td><td class="n ch1">0</td><td class="n ch1">0.00%</td><td class="n ch2">476,800</td><td class="n ch2">43.43%</td><td class="n ch3">417,200</td><td class="n ch3">43.43%</td><td><span class="shv"></span></td></tr><tr><td class="c">11월 2주차 <span class="na">(11/09~11/15)</span></td><td class="n ch1">0</td><td class="n ch1">0.00%</td><td class="n ch2">596,000</td><td class="n ch2">43.43%</td><td class="n ch3">447,000</td><td class="n ch3">43.43%</td><td><span class="shv"></span></td></tr><tr><td class="c">11월 3주차 <span class="na">(11/16~11/22)</span></td><td class="n ch1">0</td><td class="n ch1">0.00%</td><td class="n ch2">119,200</td><td class="n ch2">43.43%</td><td class="n ch3">238,400</td><td class="n ch3">43.43%</td><td><span class="shv"></span></td></tr><tr><td class="c">11월 4주차 <span class="na">(11/23~11/29)</span></td><td class="n ch1">0</td><td class="n ch1">0.00%</td><td class="n ch2">149,000</td><td class="n ch2">43.43%</td><td class="n ch3">59,600</td><td class="n ch3">43.43%</td><td><span class="shv"></span></td></tr><tr><td class="c">12월 1주차 <span class="na">(11/30~12/06)</span></td><td class="n ch1">0</td><td class="n ch1">0.00%</td><td class="n ch2">237,600</td><td class="n ch2">43.58%</td><td class="n ch3">59,600</td><td class="n ch3">43.43%</td><td><span class="shv"></span></td></tr><tr class="total"><td class="c">품목 별 합계</td><td class="n ch1">0</td><td class="n ch1">0.00%</td><td class="n ch2">1,578,600</td><td class="n ch2">43.45%</td><td class="n ch3">1,221,800</td><td class="n ch3">43.43%</td><td></td></tr></tbody></table></div>
+  </section>
+  </div></main></section><section class="shsec" id="sh2" hidden><main><div style="">
+    <section>
+      <h2>공동구매 회차 비교</h2>
+      <div class="desc">1~5차는 기존 공구 정산 엑셀에서 옮긴 값입니다(1·2·3차는 일자별 자료가 없어 최종 합계). 행을 누르면 아래에 그 회차의 일자별 내역이 열립니다.
+        계산: 매출 = 수량×판매가, 마진 = 매출×마진율, 인플 최종 수수료 = 매출×기본 수수료 − 인플 부담 광고비, 묘한 최종 마진 = 마진 − (광고비 + 엠피 수수료 + 인플 최종 수수료). ROAS(전체 매출) = 매출÷광고비, 광고 ROAS = 광고 전환값÷광고비 (배수, 최소 4.5 / 목표 6.5).</div>
+      <div class="gwrap" id="gSummary"><table><tbody><tr><th>회차</th><th>기간</th><th>브랜드</th><th>인플루언서</th><th>판매일</th><th>12kg 수량</th><th>24kg 수량</th>
+    <th>매출</th><th>광고비</th><th title="전체 매출 ÷ 광고비">ROAS<br><span class="na">전체 매출</span></th><th title="광고 전환값(광고로 팔린 금액) ÷ 광고비">광고 ROAS<br><span class="na">전환값 기준</span></th><th>마진</th><th>인플 최종 수수료</th><th>묘한 최종 마진</th><th>최종 마진율</th><th>일평균 매출</th></tr><tr class="click"><td class="c"><b>1차</b></td><td class="c">2025년 2월</td>
+      <td class="c">묘한생각</td><td class="c">뚜리 (레오와개집사둘)</td>
+      <td class="n"><span class="na" title="원본에 일자별 자료 없음">합계만</span></td>
+      <td class="n">125</td><td class="n">108</td>
+      <td class="n"><b>16,493,000</b></td><td class="n">0</td><td class="n">-</td>
+      <td class="n"><span class="na">-</span></td>
+      <td class="n">7,192,580</td><td class="n">4,123,250</td><td class="n"><b>3,069,330</b></td>
+      <td class="n">18.6%</td><td class="n">-</td></tr><tr class="click"><td class="c"><b>2차</b></td><td class="c">2025년 6월</td>
+      <td class="c">묘한생각</td><td class="c">뚜리 (레오와개집사둘)</td>
+      <td class="n"><span class="na" title="원본에 일자별 자료 없음">합계만</span></td>
+      <td class="n">131</td><td class="n">146</td>
+      <td class="n"><b>20,435,000</b></td><td class="n">0</td><td class="n">-</td>
+      <td class="n"><span class="na">-</span></td>
+      <td class="n">9,462,371</td><td class="n">4,644,318</td><td class="n"><b>4,818,053</b></td>
+      <td class="n">23.6%</td><td class="n">-</td></tr><tr class="click"><td class="c"><b>3차</b></td><td class="c">2025년 10~11월 (~11/03)</td>
+      <td class="c">묘한생각</td><td class="c">뚜리 (레오와개집사둘)</td>
+      <td class="n"><span class="na" title="원본에 일자별 자료 없음">합계만</span></td>
+      <td class="n">302</td><td class="n">259</td>
+      <td class="n"><b>39,662,000</b></td><td class="n">3,164,942</td><td class="n">12.53</td>
+      <td class="n"><span class="na">-</span></td>
+      <td class="n">17,847,900</td><td class="n">8,333,029</td><td class="n"><b>6,128,383</b></td>
+      <td class="n">15.5%</td><td class="n">-</td></tr><tr class="click"><td class="c"><b>4차</b></td><td class="c">26.2/22 ~ 3/8</td>
+      <td class="c">묘한생각</td><td class="c">뚜리 (레오와개집사둘)</td>
+      <td class="n">15일</td>
+      <td class="n">476</td><td class="n">380</td>
+      <td class="n"><b>59,804,000</b></td><td class="n">5,530,233</td><td class="n">10.81</td>
+      <td class="n">8.35 <span class="tag hit">목표 달성</span></td>
+      <td class="n">26,911,800</td><td class="n">12,185,884</td><td class="n"><b>9,195,684</b></td>
+      <td class="n">15.4%</td><td class="n">3,986,933</td></tr><tr class="click"><td class="c"><b>5차</b></td><td class="c">26.8/2 ~ 8/22</td>
+      <td class="c">묘한생각</td><td class="c">뚜리 (레오와개집사둘)</td>
+      <td class="n">21일</td>
+      <td class="n">513</td><td class="n">459</td>
+      <td class="n"><b>69,201,000</b></td><td class="n">5,344,201</td><td class="n">12.95</td>
+      <td class="n">6.50 <span class="tag ok">최소 충족</span></td>
+      <td class="n">31,140,450</td><td class="n">14,628,150</td><td class="n"><b>11,168,100</b></td>
+      <td class="n">16.1%</td><td class="n">3,295,286</td></tr><tr class="click sel"><td class="c"><b>6차</b><span class="tag live">진행 중 · 14일차</span></td><td class="c">26.11/30 ~ 12/20</td>
+      <td class="c">묘한생각</td><td class="c">뚜리 (레오와개집사둘)</td>
+      <td class="n">0일</td>
+      <td class="n">0</td><td class="n">0</td>
+      <td class="n"><b>0</b></td><td class="n">0</td><td class="n">-</td>
+      <td class="n"><span class="na">-</span></td>
+      <td class="n">0</td><td class="n">0</td><td class="n"><b>0</b></td>
+      <td class="n">-</td><td class="n">-</td></tr><tr class="total"><td class="c">전체 합계</td><td></td><td></td><td></td><td></td><td class="n">1,547</td><td class="n">1,352</td>
+    <td class="n">205,595,000</td><td class="n">14,039,376</td><td class="n">14.64</td><td></td><td class="n">92,555,101</td>
+    <td class="n">43,914,630</td><td class="n">34,379,549</td><td class="n">16.7%</td><td></td></tr></tbody></table></div>
+    </section>
+    <section>
+      <h2 id="gTitle">6차 상세 · 일자별 등록</h2>
+      <div class="gtabs" id="gRounds"></div>
+      <div id="gInfo"><div class="ginfo"><div class=""><label>회차 이름</label><span class="shv">6차</span></div><div><label>브랜드 (공구결제액 자동 반영 대상)</label><span class="shv">묘한생각</span></div><div class=""><label>상품</label><span class="shv">슈퍼카사바</span></div><div class=""><label>인플루언서</label><span class="shv">뚜리 (레오와개집사둘)</span></div><div class=""><label>시작일</label><span class="shv">2026-11-30</span></div><div class=""><label>종료일 (연장 전)</label><span class="shv">2026-12-20</span></div><div><label>연장 </label><div class="pair">
+      
+      </div></div><div><label>마진율 (%)</label><span class="shv">45</span></div><div><label>기본 수수료 (%)</label><span class="shv">25</span></div><div><label>인플 광고비 부담 (%)</label><span class="shv">50</span></div><div><label>엠피 수수료(광고비 기준) (%)</label><span class="shv">0</span></div><div><label>패키지 1 이름 / 판매가</label><div class="pair"><span class="shv">12kg (3kg×4)</span>
+      <span class="shv">49000</span></div></div><div><label>패키지 2 이름 / 판매가</label><div class="pair"><span class="shv">24kg (3kg×8)</span>
+      <span class="shv">96000</span></div></div><div><label>광고 ROAS 최소 / 목표 (배수)</label><div class="pair"><span class="shv">4.5</span>
+    <span class="shv">6.5</span></div></div><div><label>광고 소재 이름 (쉼표로 구분)</label><span class="shv">A, B</span></div><div class="wide"><label>메모</label><span class="shv">상황에 따라 1주 연장 가능 (12/27까지)</span></div></div><div class="vctl"></div></div>
+      <div id="gKpi"><div class="kpis"><div class="kpi"><span>누적 매출</span><b class="">0원</b></div><div class="kpi"><span>광고비</span><b class="">0원</b></div><div class="kpi"><span>ROAS</span><b class="">-</b></div><div class="kpi"><span>묘한 최종 마진</span><b class="">0원</b></div><div class="kpi"><span>최종 마진율</span><b class="">-</b></div><div class="kpi"><span>판매 수량</span><b class="">12kg 0 · 24kg 0</b></div><div class="kpi"><span>판매일 / 기간</span><b class="">0일 / 21일</b></div></div></div>
+      <div class="gwrap" id="gDaily"><table><tbody><tr><th>날짜</th><th>일차</th><th>12kg (3kg×4)<br><span class="na">49,000원</span></th><th>24kg (3kg×8)<br><span class="na">96,000원</span></th><th>매출</th>
+    <th>A 광고비</th><th>B 광고비</th><th>광고비 합</th><th>ROAS</th><th>마진</th><th>인플 최종 수수료</th><th>묘한 최종 마진</th><th>누적 매출</th><th>메모</th></tr><tr class="  "><td class="c" style="color:">11/30 (월)</td>
+      <td class="c">1일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class="  "><td class="c" style="color:">12/1 (화)</td>
+      <td class="c">2일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class="  "><td class="c" style="color:">12/2 (수)</td>
+      <td class="c">3일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class="  "><td class="c" style="color:">12/3 (목)</td>
+      <td class="c">4일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class="  "><td class="c" style="color:">12/4 (금)</td>
+      <td class="c">5일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class="  "><td class="c" style="color:#1565c0">12/5 (토)</td>
+      <td class="c">6일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class="  "><td class="c" style="color:#d32f2f">12/6 (일)</td>
+      <td class="c">7일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class="  "><td class="c" style="color:">12/7 (월)</td>
+      <td class="c">8일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class="  "><td class="c" style="color:">12/8 (화)</td>
+      <td class="c">9일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class="  "><td class="c" style="color:">12/9 (수)</td>
+      <td class="c">10일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class="  "><td class="c" style="color:">12/10 (목)</td>
+      <td class="c">11일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class="  "><td class="c" style="color:">12/11 (금)</td>
+      <td class="c">12일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class="  "><td class="c" style="color:#1565c0">12/12 (토)</td>
+      <td class="c">13일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class="today  "><td class="c" style="color:#d32f2f">12/13 (일)</td>
+      <td class="c">14일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class=" future "><td class="c" style="color:">12/14 (월)</td>
+      <td class="c">15일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class=" future "><td class="c" style="color:">12/15 (화)</td>
+      <td class="c">16일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class=" future "><td class="c" style="color:">12/16 (수)</td>
+      <td class="c">17일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class=" future "><td class="c" style="color:">12/17 (목)</td>
+      <td class="c">18일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class=" future "><td class="c" style="color:">12/18 (금)</td>
+      <td class="c">19일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class=" future "><td class="c" style="color:#1565c0">12/19 (토)</td>
+      <td class="c">20일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class=" future "><td class="c" style="color:#d32f2f">12/20 (일)</td>
+      <td class="c">21일차</td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><b><span class="na">-</span></b></td>
+      <td class="n"><span class="shv"></span></td><td class="n"><span class="shv"></span></td>
+      <td class="n"><span class="na">-</span></td><td class="n">-</td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td>
+      <td class="n"><span class="na">-</span></td>
+      <td><span class="shv"></span></td></tr><tr class="total"><td class="c">합계</td><td class="c">0일</td><td class="n">0</td><td class="n">0</td>
+    <td class="n">0</td><td class="n">0</td><td class="n">0</td>
+    <td class="n">0</td><td class="n">-</td><td class="n">0</td><td class="n">0</td>
+    <td class="n">0</td><td class="n">0</td><td></td></tr></tbody></table><div class="hint">수량·광고비 칸에 숫자를 넣고 Enter(또는 다른 칸 클릭)하면 바로 저장되고 구글 시트에 기록됩니다. 오늘 날짜는 보라색, 연장 기간은 주황색으로 표시됩니다.</div></div>
+      <div id="gAds"><div class="gsub">광고 소재별 성과 <span class="na" style="font-weight:400">— ROAS = 전환값(광고로 팔린 금액) ÷ 광고비 · 기준 최소 4.5 / 목표 6.5 (회차 정보에서 변경)</span></div>
+    <table><tbody><tr><th>소재</th><th>광고비</th><th>전환값</th><th>판매건</th><th>ROAS</th><th>상태</th><th>건당 광고비</th><th>광고비 비중</th><th>집행일</th><th>목표 달성일</th><th>최소 충족일</th></tr><tr><td class="c"><b>소재 A</b></td><td class="n">0</td><td class="n">0</td><td class="n">0</td>
+    <td class="n"><b>-</b></td><td class="c"></td><td class="n">-</td>
+    <td class="n">-</td><td class="n">0일</td><td class="n">0일</td><td class="n">0일</td></tr><tr><td class="c"><b>소재 B</b></td><td class="n">0</td><td class="n">0</td><td class="n">0</td>
+    <td class="n"><b>-</b></td><td class="c"></td><td class="n">-</td>
+    <td class="n">-</td><td class="n">0일</td><td class="n">0일</td><td class="n">0일</td></tr><tr class="total"><td class="c"><b>전체</b></td><td class="n">0</td><td class="n">0</td><td class="n">0</td>
+    <td class="n"><b>-</b></td><td class="c"></td><td class="n">-</td>
+    <td class="n">-</td><td></td><td></td><td></td></tr></tbody></table><div class="gwrap"><table style="margin-top:10px"><tbody><tr><th rowspan="2">날짜</th><th rowspan="2">일차</th><th colspan="5">소재 A</th><th colspan="5">소재 B</th><th colspan="4">일 합계</th></tr>
+    <tr><th>광고비</th><th>전환값</th><th>판매건</th><th>ROAS</th><th>상태</th><th>광고비</th><th>전환값</th><th>판매건</th><th>ROAS</th><th>상태</th><th>광고비</th><th>전환값</th><th>ROAS</th><th>상태</th></tr><tr class=""><td class="c" style="color:">11/30 (월)</td><td class="c">1일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class=""><td class="c" style="color:">12/1 (화)</td><td class="c">2일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class=""><td class="c" style="color:">12/2 (수)</td><td class="c">3일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class=""><td class="c" style="color:">12/3 (목)</td><td class="c">4일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class=""><td class="c" style="color:">12/4 (금)</td><td class="c">5일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class=""><td class="c" style="color:#1565c0">12/5 (토)</td><td class="c">6일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class=""><td class="c" style="color:#d32f2f">12/6 (일)</td><td class="c">7일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class=""><td class="c" style="color:">12/7 (월)</td><td class="c">8일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class=""><td class="c" style="color:">12/8 (화)</td><td class="c">9일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class=""><td class="c" style="color:">12/9 (수)</td><td class="c">10일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class=""><td class="c" style="color:">12/10 (목)</td><td class="c">11일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class=""><td class="c" style="color:">12/11 (금)</td><td class="c">12일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class=""><td class="c" style="color:#1565c0">12/12 (토)</td><td class="c">13일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class="today"><td class="c" style="color:#d32f2f">12/13 (일)</td><td class="c">14일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class="future"><td class="c" style="color:">12/14 (월)</td><td class="c">15일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class="future"><td class="c" style="color:">12/15 (화)</td><td class="c">16일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class="future"><td class="c" style="color:">12/16 (수)</td><td class="c">17일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class="future"><td class="c" style="color:">12/17 (목)</td><td class="c">18일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class="future"><td class="c" style="color:">12/18 (금)</td><td class="c">19일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class="future"><td class="c" style="color:#1565c0">12/19 (토)</td><td class="c">20일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class="future"><td class="c" style="color:#d32f2f">12/20 (일)</td><td class="c">21일차</td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="shv"></span></td>
+        <td class="n"><span class="na">-</span></td><td class="c"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><b><span class="na">-</span></b></td><td class="c"></td></tr><tr class="total"><td class="c">합계</td><td></td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">-</td><td class="c"></td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">-</td><td class="c"></td>
+    <td class="n">0</td><td class="n">0</td><td class="n">-</td><td class="c"></td></tr></tbody></table></div><div class="hint">광고비 칸은 위 일자별 표의 소재 광고비와 같은 값입니다 (어느 쪽에서 고쳐도 함께 바뀜). 전환값·판매건은 광고 관리자에서 소재별로 확인한 값을 넣어 주세요.</div></div>
+    </section>
+    <section>
+      <h2>일차별 매출 비교</h2>
+      <div class="desc">회차 시작일을 1일차로 맞춰 날짜마다 그날 하루 매출을 비교합니다 (누적 아님, 일자별 자료가 있는 회차만). 맨 아래 줄은 회차 합계입니다.</div>
+      <div id="gCompare"><svg class="gchart" viewBox="0 0 980 260"><line x1="70" x2="960" y1="234" y2="234" stroke="#e3e5e8"></line><text x="64" y="238" text-anchor="end">0만</text><line x1="70" x2="960" y1="179" y2="179" stroke="#e3e5e8"></line><text x="64" y="183" text-anchor="end">264만</text><line x1="70" x2="960" y1="124" y2="124" stroke="#e3e5e8"></line><text x="64" y="128" text-anchor="end">528만</text><line x1="70" x2="960" y1="69" y2="69" stroke="#e3e5e8"></line><text x="64" y="73" text-anchor="end">792만</text><line x1="70" x2="960" y1="14" y2="14" stroke="#e3e5e8"></line><text x="64" y="18" text-anchor="end">1,056만</text><text x="70" y="252" text-anchor="middle">1일</text><text x="159" y="252" text-anchor="middle">3일</text><text x="248" y="252" text-anchor="middle">5일</text><text x="337" y="252" text-anchor="middle">7일</text><text x="426" y="252" text-anchor="middle">9일</text><text x="515" y="252" text-anchor="middle">11일</text><text x="604" y="252" text-anchor="middle">13일</text><text x="693" y="252" text-anchor="middle">15일</text><text x="782" y="252" text-anchor="middle">17일</text><text x="871" y="252" text-anchor="middle">19일</text><text x="960" y="252" text-anchor="middle">21일</text><circle cx="70.0" cy="14.0" r="2" fill="#6713ef"><title>4차 1일차 10,559,000원</title></circle><circle cx="114.5" cy="150.5" r="2" fill="#6713ef"><title>4차 2일차 4,009,000원</title></circle><circle cx="159.0" cy="148.3" r="2" fill="#6713ef"><title>4차 3일차 4,115,000원</title></circle><circle cx="203.5" cy="151.1" r="2" fill="#6713ef"><title>4차 4일차 3,978,000원</title></circle><circle cx="248.0" cy="127.2" r="2" fill="#6713ef"><title>4차 5일차 5,124,000원</title></circle><circle cx="292.5" cy="167.5" r="2" fill="#6713ef"><title>4차 6일차 3,192,000원</title></circle><circle cx="337.0" cy="163.2" r="2" fill="#6713ef"><title>4차 7일차 3,396,000원</title></circle><circle cx="381.5" cy="113.2" r="2" fill="#6713ef"><title>4차 8일차 5,800,000원</title></circle><circle cx="426.0" cy="164.3" r="2" fill="#6713ef"><title>4차 9일차 3,347,000원</title></circle><circle cx="470.5" cy="159.4" r="2" fill="#6713ef"><title>4차 10일차 3,582,000원</title></circle><circle cx="515.0" cy="168.2" r="2" fill="#6713ef"><title>4차 11일차 3,157,000원</title></circle><circle cx="559.5" cy="185.5" r="2" fill="#6713ef"><title>4차 12일차 2,326,000원</title></circle><circle cx="604.0" cy="177.6" r="2" fill="#6713ef"><title>4차 13일차 2,706,000원</title></circle><circle cx="648.5" cy="181.5" r="2" fill="#6713ef"><title>4차 14일차 2,520,000원</title></circle><circle cx="693.0" cy="192.5" r="2" fill="#6713ef"><title>4차 15일차 1,993,000원</title></circle><polyline points="70.0,14.0 114.5,150.5 159.0,148.3 203.5,151.1 248.0,127.2 292.5,167.5 337.0,163.2 381.5,113.2 426.0,164.3 470.5,159.4 515.0,168.2 559.5,185.5 604.0,177.6 648.5,181.5 693.0,192.5" fill="none" stroke="#6713ef" stroke-width="2" stroke-linejoin="round"></polyline><circle cx="70.0" cy="40.3" r="2" fill="#db2777"><title>5차 1일차 9,295,000원</title></circle><circle cx="114.5" cy="99.4" r="2" fill="#db2777"><title>5차 2일차 6,460,000원</title></circle><circle cx="159.0" cy="106.3" r="2" fill="#db2777"><title>5차 3일차 6,127,000원</title></circle><circle cx="203.5" cy="135.1" r="2" fill="#db2777"><title>5차 4일차 4,746,000원</title></circle><circle cx="248.0" cy="167.4" r="2" fill="#db2777"><title>5차 5일차 3,196,000원</title></circle><circle cx="292.5" cy="160.6" r="2" fill="#db2777"><title>5차 6일차 3,523,000원</title></circle><circle cx="337.0" cy="195.7" r="2" fill="#db2777"><title>5차 7일차 1,840,000원</title></circle><circle cx="381.5" cy="172.4" r="2" fill="#db2777"><title>5차 8일차 2,955,000원</title></circle><circle cx="426.0" cy="153.4" r="2" fill="#db2777"><title>5차 9일차 3,868,000원</title></circle><circle cx="470.5" cy="179.5" r="2" fill="#db2777"><title>5차 10일차 2,614,000원</title></circle><circle cx="515.0" cy="181.6" r="2" fill="#db2777"><title>5차 11일차 2,516,000원</title></circle><circle cx="559.5" cy="185.5" r="2" fill="#db2777"><title>5차 12일차 2,328,000원</title></circle><circle cx="604.0" cy="194.6" r="2" fill="#db2777"><title>5차 13일차 1,891,000원</title></circle><circle cx="648.5" cy="172.3" r="2" fill="#db2777"><title>5차 14일차 2,959,000원</title></circle><circle cx="693.0" cy="203.7" r="2" fill="#db2777"><title>5차 15일차 1,454,000원</title></circle><circle cx="737.5" cy="181.5" r="2" fill="#db2777"><title>5차 16일차 2,522,000원</title></circle><circle cx="782.0" cy="173.5" r="2" fill="#db2777"><title>5차 17일차 2,902,000원</title></circle><circle cx="826.5" cy="194.6" r="2" fill="#db2777"><title>5차 18일차 1,893,000원</title></circle><circle cx="871.0" cy="197.6" r="2" fill="#db2777"><title>5차 19일차 1,746,000원</title></circle><circle cx="915.5" cy="205.6" r="2" fill="#db2777"><title>5차 20일차 1,362,000원</title></circle><circle cx="960.0" cy="171.4" r="2" fill="#db2777"><title>5차 21일차 3,004,000원</title></circle><polyline points="70.0,40.3 114.5,99.4 159.0,106.3 203.5,135.1 248.0,167.4 292.5,160.6 337.0,195.7 381.5,172.4 426.0,153.4 470.5,179.5 515.0,181.6 559.5,185.5 604.0,194.6 648.5,172.3 693.0,203.7 737.5,181.5 782.0,173.5 826.5,194.6 871.0,197.6 915.5,205.6 960.0,171.4" fill="none" stroke="#db2777" stroke-width="2" stroke-linejoin="round"></polyline></svg><div class="legend"><span><i style="background:#6713ef"></i>4차</span><span><i style="background:#db2777"></i>5차</span></div><div class="gwrap"><table style="margin-top:12px"><tbody><tr><th>일차</th><th>4차 일 매출</th><th>5차 일 매출</th></tr><tr><td class="c">1일차</td><td class="n">10,559,000</td><td class="n">9,295,000</td></tr><tr><td class="c">2일차</td><td class="n">4,009,000</td><td class="n">6,460,000</td></tr><tr><td class="c">3일차</td><td class="n">4,115,000</td><td class="n">6,127,000</td></tr><tr><td class="c">4일차</td><td class="n">3,978,000</td><td class="n">4,746,000</td></tr><tr><td class="c">5일차</td><td class="n">5,124,000</td><td class="n">3,196,000</td></tr><tr><td class="c">6일차</td><td class="n">3,192,000</td><td class="n">3,523,000</td></tr><tr><td class="c">7일차</td><td class="n">3,396,000</td><td class="n">1,840,000</td></tr><tr><td class="c">8일차</td><td class="n">5,800,000</td><td class="n">2,955,000</td></tr><tr><td class="c">9일차</td><td class="n">3,347,000</td><td class="n">3,868,000</td></tr><tr><td class="c">10일차</td><td class="n">3,582,000</td><td class="n">2,614,000</td></tr><tr><td class="c">11일차</td><td class="n">3,157,000</td><td class="n">2,516,000</td></tr><tr><td class="c">12일차</td><td class="n">2,326,000</td><td class="n">2,328,000</td></tr><tr><td class="c">13일차</td><td class="n">2,706,000</td><td class="n">1,891,000</td></tr><tr><td class="c">14일차</td><td class="n">2,520,000</td><td class="n">2,959,000</td></tr><tr><td class="c">15일차</td><td class="n">1,993,000</td><td class="n">1,454,000</td></tr><tr><td class="c">16일차</td><td class="n"><span class="na">-</span></td><td class="n">2,522,000</td></tr><tr><td class="c">17일차</td><td class="n"><span class="na">-</span></td><td class="n">2,902,000</td></tr><tr><td class="c">18일차</td><td class="n"><span class="na">-</span></td><td class="n">1,893,000</td></tr><tr><td class="c">19일차</td><td class="n"><span class="na">-</span></td><td class="n">1,746,000</td></tr><tr><td class="c">20일차</td><td class="n"><span class="na">-</span></td><td class="n">1,362,000</td></tr><tr><td class="c">21일차</td><td class="n"><span class="na">-</span></td><td class="n">3,004,000</td></tr><tr class="total"><td class="c">합계</td><td class="n">59,804,000</td><td class="n">69,201,000</td></tr></tbody></table></div></div>
+    </section>
+    <section>
+      <h2>회차별 일자별 메타 광고 비교</h2>
+      <div class="desc">메타 공동구매 광고(소재 합계)의 광고비·전환값·판매건·ROAS를 회차 시작일 = 1일차로 맞춰 비교합니다. ROAS = 전환값 ÷ 광고비 (초록 = 목표 이상, 주황 = 최소~목표, 빨강 = 최소 미달). 값은 위 '광고 소재별 성과'의 일자별 광고비·전환값·판매건에서 가져옵니다.</div>
+      <div id="gMeta"><svg class="gchart" viewBox="0 0 980 230"><line x1="50" x2="960" y1="204" y2="204" stroke="#e3e5e8"></line><text x="44" y="208" text-anchor="end">0.0</text><line x1="50" x2="960" y1="156.5" y2="156.5" stroke="#e3e5e8"></line><text x="44" y="160.5" text-anchor="end">7.6</text><line x1="50" x2="960" y1="109" y2="109" stroke="#e3e5e8"></line><text x="44" y="113" text-anchor="end">15.2</text><line x1="50" x2="960" y1="61.5" y2="61.5" stroke="#e3e5e8"></line><text x="44" y="65.5" text-anchor="end">22.7</text><line x1="50" x2="960" y1="14" y2="14" stroke="#e3e5e8"></line><text x="44" y="18" text-anchor="end">30.3</text><line x1="50" x2="960" y1="163.•••" y2="163.•••" stroke="#16a34a" stroke-dasharray="4 4"></line><text x="960" y="159.•••" text-anchor="end" fill="#16a34a">목표 6.5</text><line x1="50" x2="960" y1="175.79656873738506" y2="175.79656873738506" stroke="#d32f2f" stroke-dasharray="4 4"></line><text x="960" y="171.79656873738506" text-anchor="end" fill="#d32f2f">최소 4.5</text><text x="50" y="222" text-anchor="middle">1일</text><text x="141" y="222" text-anchor="middle">3일</text><text x="232" y="222" text-anchor="middle">5일</text><text x="323" y="222" text-anchor="middle">7일</text><text x="414" y="222" text-anchor="middle">9일</text><text x="505" y="222" text-anchor="middle">11일</text><text x="596" y="222" text-anchor="middle">13일</text><text x="687" y="222" text-anchor="middle">15일</text><text x="778" y="222" text-anchor="middle">17일</text><text x="869" y="222" text-anchor="middle">19일</text><text x="960" y="222" text-anchor="middle">21일</text><polyline points="50.0,59.4 95.5,148.5 141.0,139.6 186.5,145.9 232.0,141.9 277.5,162.6 323.0,152.1 368.5,125.5 414.0,158.3 459.5,158.6 505.0,175.9 550.5,168.4 596.0,157.1 641.5,172.4 687.0,179.4" fill="none" stroke="#6713ef" stroke-width="2" stroke-linejoin="round"></polyline><polyline points="95.5,23.0 141.0,108.6 186.5,140.3 232.0,144.5 277.5,161.6 323.0,178.7 368.5,133.3 414.0,173.0 459.5,175.8 505.0,151.1 550.5,178.9 596.0,183.8 641.5,148.6 687.0,173.1 732.5,161.9 778.0,154.9 823.5,180.4 869.0,178.6 914.5,183.5 960.0,176.5" fill="none" stroke="#db2777" stroke-width="2" stroke-linejoin="round"></polyline></svg><div class="legend"><span><i style="background:#6713ef"></i>4차 일별 ROAS</span><span><i style="background:#db2777"></i>5차 일별 ROAS</span></div><div class="gwrap"><table style="margin-top:12px"><tbody><tr><th rowspan="2">일차</th><th colspan="5">4차 <span class="na" style="font-weight:400">26.2/22 ~ 3/8</span></th><th colspan="5">5차 <span class="na" style="font-weight:400">26.8/2 ~ 8/22</span></th></tr>
+    <tr><th>날짜</th><th>광고비</th><th>전환값</th><th>판매건</th><th>ROAS</th><th>날짜</th><th>광고비</th><th>전환값</th><th>판매건</th><th>ROAS</th></tr><tr><td class="c">1일차</td><td class="c">2/22</td><td class="n">320,343</td><td class="n">7,389,000</td><td class="n">75</td><td class="n" style="color:#16a34a"><b>23.07</b></td><td class="c na">8/2</td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td></tr><tr><td class="c">2일차</td><td class="c">2/23</td><td class="n">234,814</td><td class="n">2,079,000</td><td class="n">28</td><td class="n" style="color:#16a34a"><b>8.85</b></td><td class="c">8/3</td><td class="n">110,315</td><td class="n">3,185,000</td><td class="n">33</td><td class="n" style="color:#16a34a"><b>28.87</b></td></tr><tr><td class="c">3일차</td><td class="c">2/24</td><td class="n">301,155</td><td class="n">3,096,000</td><td class="n">44</td><td class="n" style="color:#16a34a"><b>10.28</b></td><td class="c">8/4</td><td class="n">154,936</td><td class="n">2,358,000</td><td class="n">32</td><td class="n" style="color:#16a34a"><b>15.22</b></td></tr><tr><td class="c">4일차</td><td class="c">2/25</td><td class="n">355,826</td><td class="n">3,301,000</td><td class="n">49</td><td class="n" style="color:#16a34a"><b>9.28</b></td><td class="c">8/5</td><td class="n">212,686</td><td class="n">2,163,000</td><td class="n">30</td><td class="n" style="color:#16a34a"><b>10.17</b></td></tr><tr><td class="c">5일차</td><td class="c">2/26</td><td class="n">420,877</td><td class="n">4,170,000</td><td class="n">54</td><td class="n" style="color:#16a34a"><b>9.91</b></td><td class="c">8/6</td><td class="n">144,820</td><td class="n">1,375,000</td><td class="n">23</td><td class="n" style="color:#16a34a"><b>9.49</b></td></tr><tr><td class="c">6일차</td><td class="c">2/27</td><td class="n">449,642</td><td class="n">2,973,000</td><td class="n">40</td><td class="n" style="color:#16a34a"><b>6.61</b></td><td class="c">8/7</td><td class="n">184,785</td><td class="n">1,251,000</td><td class="n">20</td><td class="n" style="color:#16a34a"><b>6.77</b></td></tr><tr><td class="c">7일차</td><td class="c">2/28</td><td class="n">311,219</td><td class="n">2,575,000</td><td class="n">42</td><td class="n" style="color:#16a34a"><b>8.27</b></td><td class="c">8/8</td><td class="n">241,000</td><td class="n">972,000</td><td class="n">14</td><td class="n" style="color:#d32f2f"><b>4.03</b></td></tr><tr><td class="c">8일차</td><td class="c">3/1</td><td class="n">349,112</td><td class="n">4,372,000</td><td class="n">59</td><td class="n" style="color:#16a34a"><b>12.52</b></td><td class="c">8/9</td><td class="n">200,661</td><td class="n">2,262,000</td><td class="n">34</td><td class="n" style="color:#16a34a"><b>11.27</b></td></tr><tr><td class="c">9일차</td><td class="c">3/2</td><td class="n">359,668</td><td class="n">2,622,000</td><td class="n">40</td><td class="n" style="color:#16a34a"><b>7.29</b></td><td class="c">8/10</td><td class="n">201,176</td><td class="n">996,000</td><td class="n">17</td><td class="n" style="color:#b45309"><b>4.95</b></td></tr><tr><td class="c">10일차</td><td class="c">3/3</td><td class="n">377,508</td><td class="n">2,736,000</td><td class="n">42</td><td class="n" style="color:#16a34a"><b>7.25</b></td><td class="c">8/11</td><td class="n">300,904</td><td class="n">1,353,000</td><td class="n">20</td><td class="n" style="color:#d32f2f"><b>4.50</b></td></tr><tr><td class="c">11일차</td><td class="c">3/4</td><td class="n">324,553</td><td class="n">1,456,000</td><td class="n">23</td><td class="n" style="color:#d32f2f"><b>4.49</b></td><td class="c">8/12</td><td class="n">256,327</td><td class="n">2,164,000</td><td class="n">32</td><td class="n" style="color:#16a34a"><b>8.44</b></td></tr><tr><td class="c">12일차</td><td class="c">3/5</td><td class="n">399,781</td><td class="n">2,268,000</td><td class="n">32</td><td class="n" style="color:#b45309"><b>5.67</b></td><td class="c">8/13</td><td class="n">317,519</td><td class="n">1,272,000</td><td class="n">21</td><td class="n" style="color:#d32f2f"><b>4.01</b></td></tr><tr><td class="c">13일차</td><td class="c">3/6</td><td class="n">387,515</td><td class="n">2,898,000</td><td class="n">39</td><td class="n" style="color:#16a34a"><b>7.48</b></td><td class="c">8/14</td><td class="n">272,079</td><td class="n">879,000</td><td class="n">14</td><td class="n" style="color:#d32f2f"><b>3.23</b></td></tr><tr><td class="c">14일차</td><td class="c">3/7</td><td class="n">490,384</td><td class="n">2,473,000</td><td class="n">36</td><td class="n" style="color:#b45309"><b>5.04</b></td><td class="c">8/15</td><td class="n">300,816</td><td class="n">2,659,000</td><td class="n">42</td><td class="n" style="color:#16a34a"><b>8.84</b></td></tr><tr><td class="c">15일차</td><td class="c">3/8</td><td class="n">447,836</td><td class="n">1,758,000</td><td class="n">28</td><td class="n" style="color:#d32f2f"><b>3.93</b></td><td class="c">8/16</td><td class="n">298,070</td><td class="n">1,469,000</td><td class="n">22</td><td class="n" style="color:#b45309"><b>4.93</b></td></tr><tr><td class="c">16일차</td><td class="c na"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="c">8/17</td><td class="n">316,093</td><td class="n">2,125,000</td><td class="n">32</td><td class="n" style="color:#16a34a"><b>6.72</b></td></tr><tr><td class="c">17일차</td><td class="c na"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="c">8/18</td><td class="n">278,577</td><td class="n">2,182,000</td><td class="n">30</td><td class="n" style="color:#16a34a"><b>7.83</b></td></tr><tr><td class="c">18일차</td><td class="c na"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="c">8/19</td><td class="n">372,546</td><td class="n">1,405,000</td><td class="n">22</td><td class="n" style="color:#d32f2f"><b>3.77</b></td></tr><tr><td class="c">19일차</td><td class="c na"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="c">8/20</td><td class="n">380,676</td><td class="n">1,543,000</td><td class="n">23</td><td class="n" style="color:#d32f2f"><b>4.05</b></td></tr><tr><td class="c">20일차</td><td class="c na"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="c">8/21</td><td class="n">365,224</td><td class="n">1,194,000</td><td class="n">20</td><td class="n" style="color:#d32f2f"><b>3.27</b></td></tr><tr><td class="c">21일차</td><td class="c na"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="c">8/22</td><td class="n">434,991</td><td class="n">1,906,000</td><td class="n">29</td><td class="n" style="color:#d32f2f"><b>4.38</b></td></tr><tr class="total"><td class="c">회차 합계</td><td class="c">15일</td><td class="n">5,530,233</td><td class="n">46,166,000</td><td class="n">631</td><td class="n" style="color:#16a34a"><b>8.35</b></td><td class="c">20일</td><td class="n">5,344,201</td><td class="n">34,713,000</td><td class="n">510</td><td class="n" style="color:#b45309"><b>6.50</b></td></tr><tr class="total"><td class="c">일평균 · 건당 광고비</td><td></td><td class="n">368,682</td><td class="n">3,077,733</td><td class="n">8,764원/건</td><td></td><td></td><td class="n">267,210</td><td class="n">1,735,650</td><td class="n">10,479원/건</td><td></td></tr></tbody></table></div></div>
+    </section>
+    <section>
+      <h2>회차별 일자별 공헌이익 비교</h2>
+      <div class="desc">회차 시작일 = 1일차로 맞춰 날짜마다 그날 하루 공헌이익을 지난 회차와 비교합니다 (누적 아님). 공헌이익 = 매출 − 상품원가 − 배송비(택배+부자재) − 사은품원가 − 결제 수수료 − 광고비 − 인플루언서 최종 수수료(= 매출×기본 수수료 − 광고비×인플 분담) — 광고 효율 리포트의 증액·감액 판단과 같은 공식입니다. 마지막 칸은 가장 최근 회차와 직전 회차의 같은 일차 하루 공헌이익 차이입니다 (합계 줄은 같은 일차까지 합친 차이).</div>
+      <div id="gProfit"><svg class="gchart" viewBox="0 0 980 240"><line x1="70" x2="960" y1="214" y2="214" stroke="#e3e5e8"></line><text x="64" y="218" text-anchor="end">0.0백만</text><line x1="70" x2="960" y1="164" y2="164" stroke="#e3e5e8"></line><text x="64" y="168" text-anchor="end">0.5백만</text><line x1="70" x2="960" y1="114" y2="114" stroke="#e3e5e8"></line><text x="64" y="118" text-anchor="end">1.0백만</text><line x1="70" x2="960" y1="64" y2="64" stroke="#e3e5e8"></line><text x="64" y="68" text-anchor="end">1.4백만</text><line x1="70" x2="960" y1="14" y2="14" stroke="#e3e5e8"></line><text x="64" y="18" text-anchor="end">1.9백만</text><text x="70" y="232" text-anchor="middle">1일</text><text x="159" y="232" text-anchor="middle">3일</text><text x="248" y="232" text-anchor="middle">5일</text><text x="337" y="232" text-anchor="middle">7일</text><text x="426" y="232" text-anchor="middle">9일</text><text x="515" y="232" text-anchor="middle">11일</text><text x="604" y="232" text-anchor="middle">13일</text><text x="693" y="232" text-anchor="middle">15일</text><text x="782" y="232" text-anchor="middle">17일</text><text x="871" y="232" text-anchor="middle">19일</text><text x="960" y="232" text-anchor="middle">21일</text><circle cx="70.0" cy="14.0" r="2" fill="#6713ef"><title>4차 1일차 공헌이익 1,904,325원</title></circle><circle cx="114.5" cy="143.8" r="2" fill="#6713ef"><title>4차 2일차 공헌이익 668,448원</title></circle><circle cx="159.0" cy="144.8" r="2" fill="#6713ef"><title>4차 3일차 공헌이익 658,685원</title></circle><circle cx="203.5" cy="150.3" r="2" fill="#6713ef"><title>4차 4일차 공헌이익 606,706원</title></circle><circle cx="248.0" cy="130.5" r="2" fill="#6713ef"><title>4차 5일차 공헌이익 795,121원</title></circle><circle cx="292.5" cy="171.8" r="2" fill="#6713ef"><title>4차 6일차 공헌이익 402,036원</title></circle><circle cx="337.0" cy="160.0" r="2" fill="#6713ef"><title>4차 7일차 공헌이익 514,257원</title></circle><circle cx="381.5" cy="112.8" r="2" fill="#6713ef"><title>4차 8일차 공헌이익 963,454원</title></circle><circle cx="426.0" cy="163.6" r="2" fill="#6713ef"><title>4차 9일차 공헌이익 480,232원</title></circle><circle cx="470.5" cy="159.9" r="2" fill="#6713ef"><title>4차 10일차 공헌이익 515,557원</title></circle><circle cx="515.0" cy="165.5" r="2" fill="#6713ef"><title>4차 11일차 공헌이익 461,442원</title></circle><circle cx="559.5" cy="186.9" r="2" fill="#6713ef"><title>4차 12일차 공헌이익 258,169원</title></circle><circle cx="604.0" cy="178.6" r="2" fill="#6713ef"><title>4차 13일차 공헌이익 336,997원</title></circle><circle cx="648.5" cy="187.6" r="2" fill="#6713ef"><title>4차 14일차 공헌이익 251,118원</title></circle><circle cx="693.0" cy="196.1" r="2" fill="#6713ef"><title>4차 15일차 공헌이익 170,295원</title></circle><polyline points="70.0,14.0 114.5,143.8 159.0,144.8 203.5,150.3 248.0,130.5 292.5,171.8 337.0,160.0 381.5,112.8 426.0,163.6 470.5,159.9 515.0,165.5 559.5,186.9 604.0,178.6 648.5,187.6 693.0,196.1" fill="none" stroke="#6713ef" stroke-width="2" stroke-linejoin="round"></polyline><circle cx="70.0" cy="23.4" r="2" fill="#db2777"><title>5차 1일차 공헌이익 1,814,438원</title></circle><circle cx="114.5" cy="87.2" r="2" fill="#db2777"><title>5차 2일차 공헌이익 1,207,690원</title></circle><circle cx="159.0" cy="96.2" r="2" fill="#db2777"><title>5차 3일차 공헌이익 1,121,533원</title></circle><circle cx="203.5" cy="127.1" r="2" fill="#db2777"><title>5차 4일차 공헌이익 827,473원</title></circle><circle cx="248.0" cy="155.6" r="2" fill="#db2777"><title>5차 5일차 공헌이익 556,351원</title></circle><circle cx="292.5" cy="151.3" r="2" fill="#db2777"><title>5차 6일차 공헌이익 597,359원</title></circle><circle cx="337.0" cy="188.6" r="2" fill="#db2777"><title>5차 7일차 공헌이익 241,456원</title></circle><circle cx="381.5" cy="163.4" r="2" fill="#db2777"><title>5차 8일차 공헌이익 481,330원</title></circle><circle cx="426.0" cy="144.8" r="2" fill="#db2777"><title>5차 9일차 공헌이익 658,720원</title></circle><circle cx="470.5" cy="175.8" r="2" fill="#db2777"><title>5차 10일차 공헌이익 363,556원</title></circle><circle cx="515.0" cy="175.5" r="2" fill="#db2777"><title>5차 11일차 공헌이익 366,243원</title></circle><circle cx="559.5" cy="182.5" r="2" fill="#db2777"><title>5차 12일차 공헌이익 300,251원</title></circle><circle cx="604.0" cy="189.1" r="2" fill="#db2777"><title>5차 13일차 공헌이익 236,669원</title></circle><circle cx="648.5" cy="168.5" r="2" fill="#db2777"><title>5차 14일차 공헌이익 433,156원</title></circle><circle cx="693.0" cy="199.6" r="2" fill="#db2777"><title>5차 15일차 공헌이익 137,371원</title></circle><circle cx="737.5" cy="178.4" r="2" fill="#db2777"><title>5차 16일차 공헌이익 339,215원</title></circle><circle cx="782.0" cy="168.8" r="2" fill="#db2777"><title>5차 17일차 공헌이익 430,668원</title></circle><circle cx="826.5" cy="194.3" r="2" fill="#db2777"><title>5차 18일차 공헌이익 187,387원</title></circle><circle cx="871.0" cy="197.8" r="2" fill="#db2777"><title>5차 19일차 공헌이익 153,920원</title></circle><circle cx="915.5" cy="204.9" r="2" fill="#db2777"><title>5차 20일차 공헌이익 87,048원</title></circle><circle cx="960.0" cy="174.7" r="2" fill="#db2777"><title>5차 21일차 공헌이익 373,966원</title></circle><polyline points="70.0,23.4 114.5,87.2 159.0,96.2 203.5,127.1 248.0,155.6 292.5,151.3 337.0,188.6 381.5,163.4 426.0,144.8 470.5,175.8 515.0,175.5 559.5,182.5 604.0,189.1 648.5,168.5 693.0,199.6 737.5,178.4 782.0,168.8 826.5,194.3 871.0,197.8 915.5,204.9 960.0,174.7" fill="none" stroke="#db2777" stroke-width="2" stroke-linejoin="round"></polyline></svg><div class="legend"><span><i style="background:#6713ef"></i>4차 일 공헌이익</span><span><i style="background:#db2777"></i>5차 일 공헌이익</span></div><div class="gwrap"><table style="margin-top:12px"><tbody><tr><th rowspan="2">일차</th><th colspan="5">4차 <span class="na" style="font-weight:400">26.2/22 ~ 3/8</span></th><th colspan="5">5차 <span class="na" style="font-weight:400">26.8/2 ~ 8/22</span></th>
+    <th rowspan="2">5차 − 4차<br><span class="na" style="font-weight:400">일자별 공헌이익 차이</span></th></tr>
+    <tr><th>날짜</th><th>매출</th><th>광고비</th><th>공헌이익</th><th>이익률</th><th>날짜</th><th>매출</th><th>광고비</th><th>공헌이익</th><th>이익률</th></tr><tr><td class="c">1일차</td><td class="c">2/22</td><td class="n">10,559,000</td><td class="n">320,343</td><td class="n">1,904,325</td><td class="n">18.0%</td><td class="c">8/2</td><td class="n">9,295,000</td><td class="n">0</td><td class="n">1,814,438</td><td class="n">19.5%</td><td class="n neg"><b>-89,887</b></td></tr><tr><td class="c">2일차</td><td class="c">2/23</td><td class="n">4,009,000</td><td class="n">234,814</td><td class="n">668,448</td><td class="n">16.7%</td><td class="c">8/3</td><td class="n">6,460,000</td><td class="n">110,315</td><td class="n">1,207,690</td><td class="n">18.7%</td><td class="n"><b>+539,242</b></td></tr><tr><td class="c">3일차</td><td class="c">2/24</td><td class="n">4,115,000</td><td class="n">301,155</td><td class="n">658,685</td><td class="n">16.0%</td><td class="c">8/4</td><td class="n">6,127,000</td><td class="n">154,936</td><td class="n">1,121,533</td><td class="n">18.3%</td><td class="n"><b>+462,848</b></td></tr><tr><td class="c">4일차</td><td class="c">2/25</td><td class="n">3,978,000</td><td class="n">355,826</td><td class="n">606,706</td><td class="n">15.3%</td><td class="c">8/5</td><td class="n">4,746,000</td><td class="n">212,686</td><td class="n">827,473</td><td class="n">17.4%</td><td class="n"><b>+220,767</b></td></tr><tr><td class="c">5일차</td><td class="c">2/26</td><td class="n">5,124,000</td><td class="n">420,877</td><td class="n">795,121</td><td class="n">15.5%</td><td class="c">8/6</td><td class="n">3,196,000</td><td class="n">144,820</td><td class="n">556,351</td><td class="n">17.4%</td><td class="n neg"><b>-238,770</b></td></tr><tr><td class="c">6일차</td><td class="c">2/27</td><td class="n">3,192,000</td><td class="n">449,642</td><td class="n">402,036</td><td class="n">12.6%</td><td class="c">8/7</td><td class="n">3,523,000</td><td class="n">184,785</td><td class="n">597,359</td><td class="n">17.0%</td><td class="n"><b>+195,323</b></td></tr><tr><td class="c">7일차</td><td class="c">2/28</td><td class="n">3,396,000</td><td class="n">311,219</td><td class="n">514,257</td><td class="n">15.1%</td><td class="c">8/8</td><td class="n">1,840,000</td><td class="n">241,000</td><td class="n">241,456</td><td class="n">13.1%</td><td class="n neg"><b>-272,801</b></td></tr><tr><td class="c">8일차</td><td class="c">3/1</td><td class="n">5,800,000</td><td class="n">349,112</td><td class="n">963,454</td><td class="n">16.6%</td><td class="c">8/9</td><td class="n">2,955,000</td><td class="n">200,661</td><td class="n">481,330</td><td class="n">16.3%</td><td class="n neg"><b>-482,124</b></td></tr><tr><td class="c">9일차</td><td class="c">3/2</td><td class="n">3,347,000</td><td class="n">359,668</td><td class="n">480,232</td><td class="n">14.3%</td><td class="c">8/10</td><td class="n">3,868,000</td><td class="n">201,176</td><td class="n">658,720</td><td class="n">17.0%</td><td class="n"><b>+178,488</b></td></tr><tr><td class="c">10일차</td><td class="c">3/3</td><td class="n">3,582,000</td><td class="n">377,508</td><td class="n">515,557</td><td class="n">14.4%</td><td class="c">8/11</td><td class="n">2,614,000</td><td class="n">300,904</td><td class="n">363,556</td><td class="n">13.9%</td><td class="n neg"><b>-152,001</b></td></tr><tr><td class="c">11일차</td><td class="c">3/4</td><td class="n">3,157,000</td><td class="n">324,553</td><td class="n">461,442</td><td class="n">14.6%</td><td class="c">8/12</td><td class="n">2,516,000</td><td class="n">256,327</td><td class="n">366,243</td><td class="n">14.6%</td><td class="n neg"><b>-95,199</b></td></tr><tr><td class="c">12일차</td><td class="c">3/5</td><td class="n">2,326,000</td><td class="n">399,781</td><td class="n">258,169</td><td class="n">11.1%</td><td class="c">8/13</td><td class="n">2,328,000</td><td class="n">317,519</td><td class="n">300,251</td><td class="n">12.9%</td><td class="n"><b>+42,083</b></td></tr><tr><td class="c">13일차</td><td class="c">3/6</td><td class="n">2,706,000</td><td class="n">387,515</td><td class="n">336,997</td><td class="n">12.5%</td><td class="c">8/14</td><td class="n">1,891,000</td><td class="n">272,079</td><td class="n">236,669</td><td class="n">12.5%</td><td class="n neg"><b>-100,328</b></td></tr><tr><td class="c">14일차</td><td class="c">3/7</td><td class="n">2,520,000</td><td class="n">490,384</td><td class="n">251,118</td><td class="n">10.0%</td><td class="c">8/15</td><td class="n">2,959,000</td><td class="n">300,816</td><td class="n">433,156</td><td class="n">14.6%</td><td class="n"><b>+182,038</b></td></tr><tr><td class="c">15일차</td><td class="c">3/8</td><td class="n">1,993,000</td><td class="n">447,836</td><td class="n">170,295</td><td class="n">8.5%</td><td class="c">8/16</td><td class="n">1,454,000</td><td class="n">298,070</td><td class="n">137,371</td><td class="n">9.4%</td><td class="n neg"><b>-32,924</b></td></tr><tr><td class="c">16일차</td><td class="c na"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="c">8/17</td><td class="n">2,522,000</td><td class="n">316,093</td><td class="n">339,215</td><td class="n">13.5%</td><td class="n"><span class="na">-</span></td></tr><tr><td class="c">17일차</td><td class="c na"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="c">8/18</td><td class="n">2,902,000</td><td class="n">278,577</td><td class="n">430,668</td><td class="n">14.8%</td><td class="n"><span class="na">-</span></td></tr><tr><td class="c">18일차</td><td class="c na"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="c">8/19</td><td class="n">1,893,000</td><td class="n">372,546</td><td class="n">187,387</td><td class="n">9.9%</td><td class="n"><span class="na">-</span></td></tr><tr><td class="c">19일차</td><td class="c na"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="c">8/20</td><td class="n">1,746,000</td><td class="n">380,676</td><td class="n">153,920</td><td class="n">8.8%</td><td class="n"><span class="na">-</span></td></tr><tr><td class="c">20일차</td><td class="c na"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="c">8/21</td><td class="n">1,362,000</td><td class="n">365,224</td><td class="n">87,048</td><td class="n">6.4%</td><td class="n"><span class="na">-</span></td></tr><tr><td class="c">21일차</td><td class="c na"></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="n"><span class="na">-</span></td><td class="c">8/22</td><td class="n">3,004,000</td><td class="n">434,991</td><td class="n">373,966</td><td class="n">12.4%</td><td class="n"><span class="na">-</span></td></tr><tr class="total"><td class="c">회차 합계</td><td class="c">15일</td><td class="n">59,804,000</td><td class="n">5,530,233</td><td class="n">8,986,841</td><td class="n">15.0%</td><td class="c">21일</td><td class="n">69,201,000</td><td class="n">5,344,201</td><td class="n">10,915,799</td><td class="n">15.8%</td><td class="n"><b>+1,928,958</b></td></tr></tbody></table></div><div class="hint">합계 줄의 마지막 칸 = 공헌이익률(공헌이익 ÷ 매출). 판매가별 원가·배송·사은품과 결제 수수료(2.915%)는 광고 효율 리포트와 같은 기준이라, 위 회차 비교의 '묘한 최종 마진'(매출 × 마진율 기준)과는 값이 다릅니다.</div></div>
+    </section>
+  </div></main></section>
+<script>function shTab(i,keep){document.querySelectorAll('.shtab').forEach((b,j)=>b.classList.toggle('on',i===j));document.querySelectorAll('.shsec').forEach((s,j)=>s.hidden=i!==j);if(!keep)scrollTo(0,0);try{history.replaceState(null,'','#t'+i)}catch(e){}}
+(function(){var m=location.hash.match(/^#t([0-9]+)$/);if(m&&document.getElementById('sh'+m[1]))shTab(+m[1],1);})();</script>
+<script>
+(function(){var my=(document.querySelector('meta[name=sh-hash]')||{}).content;
+function chk(){fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+var m=t.match(/name="sh-hash" content="([^"]+)"/);if(m&&my&&m[1]!==my)location.reload();}).catch(function(){});}
+setInterval(chk,180000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk();});})();
+</script>
+</body></html>
